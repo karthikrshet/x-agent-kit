@@ -1,0 +1,103 @@
+"""x-validate: lint X posts, threads and x-queue.yaml files.
+
+Examples:
+  x-validate queue x-queue.yaml
+  x-validate queue x-queue.yaml --format github --strict
+  x-validate text "Shipping v1 today 🚀"
+  x-validate thread examples/launch-thread.md
+  cat draft.md | x-validate thread -
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+
+from . import __version__
+from .validator import Issue, Report, validate_queue_file, validate_text, validate_thread, weighted_length
+
+
+def _read(src: str) -> str:
+    if src == "-":
+        return sys.stdin.read()
+    with open(src, encoding="utf-8") as f:
+        return f.read()
+
+
+def _print(report: Report, fmt: str, path: str | None, strict: bool) -> None:
+    if fmt == "json":
+        print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
+        return
+    if fmt == "github":
+        for i in report.issues:
+            level = "error" if i.level == "error" or strict else "warning"
+            loc = f" file={path}" if path else ""
+            if path and i.line:
+                loc += f",line={i.line}"
+            msg = f"{i.where()} {i.message} ({i.code})".strip()
+            print(f"::{level}{loc}::{msg}")
+    for i in report.issues:
+        if fmt == "github":
+            break
+        icon = "✗" if i.level == "error" else "⚠"
+        where = f" {i.where()}" if i.where() else ""
+        line = f":{i.line}" if i.line else ""
+        print(f"{icon} {i.level}{where}{(' ' + path + line) if path else ''}: {i.message} [{i.code}]")
+    summary = f"{report.checked} item(s) checked, {len(report.errors)} error(s), {len(report.warnings)} warning(s)"
+    print(("✓ " if report.ok(strict) else "✗ ") + summary, file=sys.stderr if fmt == "github" else sys.stdout)
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="x-validate", description="Validate X posts, threads and post queues.")
+    p.add_argument("--version", action="version", version=f"x-agent-kit {__version__}")
+    p.add_argument("--max-length", type=int, default=280, help="Max weighted length (default 280; higher for X Premium)")
+    p.add_argument("--strict", action="store_true", help="Treat warnings as errors")
+    p.add_argument("--format", choices=["text", "json", "github"], default="text")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    q = sub.add_parser("queue", help="Validate one or more x-queue.yaml files")
+    q.add_argument("paths", nargs="+")
+    q.add_argument("--min-gap", type=int, default=10, help="Min minutes between posts before warning")
+    q.add_argument("--max-per-day", type=int, default=8)
+
+    t = sub.add_parser("text", help="Validate a single post")
+    t.add_argument("text", nargs="+")
+
+    th = sub.add_parser("thread", help="Validate a thread file ('---' separates posts); '-' reads stdin")
+    th.add_argument("path")
+
+    args = p.parse_args(argv)
+    ok = True
+
+    if args.cmd == "queue":
+        for path in args.paths:
+            report = validate_queue_file(
+                path,
+                max_length=args.max_length,
+                now=datetime.now(timezone.utc),
+                min_gap_minutes=args.min_gap,
+                max_per_day=args.max_per_day,
+            )
+            _print(report, args.format, path, args.strict)
+            ok = ok and report.ok(args.strict)
+    elif args.cmd == "text":
+        text = " ".join(args.text)
+        report = Report(checked=1)
+        report.extend(validate_text(text, args.max_length))
+        if args.format == "text":
+            print(f"{weighted_length(text)}/{args.max_length} weighted characters")
+        _print(report, args.format, None, args.strict)
+        ok = report.ok(args.strict)
+    elif args.cmd == "thread":
+        report = Report(checked=1)
+        report.extend(validate_thread(_read(args.path), args.max_length))
+        _print(report, args.format, None if args.path == "-" else args.path, args.strict)
+        ok = report.ok(args.strict)
+
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
