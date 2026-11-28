@@ -1,7 +1,7 @@
 {
   "name": "x-agent-kit",
   "version": "0.2.0",
-  "description": "Open-source X (Twitter) automation for builders: MCP server for Claude, Claude Skills, CLI, post queue and a GitHub Action that announces your releases.",
+  "description": "Open-source X (Twitter) growth toolkit for builders: MCP server, 9 skills, 5 agents, CLI, post queue, validator and GitHub Action. Works with Claude, Cursor, Copilot, Codex, Gemini, Kimi and any OpenAI-compatible model.",
   "type": "module",
   "license": "MIT",
   "author": "Karthik Rajesh Shet (https://github.com/karthikrshet)",
@@ -13,11 +13,20 @@
     "twitter",
     "x",
     "mcp",
+    "mcp-server",
     "claude",
-    "agent",
-    "automation",
+    "claude-code",
+    "claude-skills",
+    "ai-agents",
+    "kimi",
+    "openai",
+    "gemini",
+    "cursor",
     "github-action",
-    "open-source"
+    "automation",
+    "social-media",
+    "open-source",
+    "build-in-public"
   ],
   "bin": {
     "x-agent-kit": "server/x-agent-kit.mjs",
@@ -60,5 +69,9 @@
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"
+  },
+  "homepage": "https://github.com/karthikrshet/x-agent-kit#readme",
+  "bugs": {
+    "url": "https://github.com/karthikrshet/x-agent-kit/issues"
   }
 }
