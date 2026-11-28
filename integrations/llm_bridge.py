@@ -61,20 +61,26 @@ def confirm(name: str, args: dict) -> bool:
     return input("Allow? [y/N] ").strip().lower() == "y"
 
 
-async def run(provider: str, model: str, prompt: str, base_url: str | None, max_turns: int) -> None:
+async def run(provider: str, model: str, prompt: str, base_url: str | None, max_turns: int, tier: str = "basic") -> None:
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
     from openai import OpenAI
 
     url, key_env = PROVIDERS.get(provider, (base_url, "OPENAI_API_KEY"))
     llm = OpenAI(base_url=base_url or url, api_key=(os.environ.get(key_env) if key_env else None) or "not-needed")
-    params = StdioServerParameters(command="node", args=[str(SERVER)], env={**os.environ})
+    params = StdioServerParameters(command="node", args=[str(SERVER)], env={**os.environ, "X_ACCOUNT_TIER": tier})
 
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = to_openai_tools((await session.list_tools()).tools)
-            messages: list[dict] = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
+            # Give the model the full growth playbook (hooks, ranking signals, basic vs Premium formats).
+            try:
+                playbook = (await session.get_prompt("x_system_prompt")).messages[0].content.text
+            except Exception:
+                playbook = ""
+            system = f"{SYSTEM}\nAccount tier: {tier.upper()}.\n\n{playbook}"
+            messages: list[dict] = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
 
             for _ in range(max_turns):
                 resp = llm.chat.completions.create(model=model, messages=messages, tools=tools)
@@ -102,8 +108,9 @@ def main() -> None:
     p.add_argument("--model", required=True)
     p.add_argument("--base-url")
     p.add_argument("--max-turns", type=int, default=8)
+    p.add_argument("--tier", choices=["basic", "premium"], default=os.environ.get("X_ACCOUNT_TIER", "basic"))
     a = p.parse_args()
-    asyncio.run(run(a.provider, a.model, a.prompt, a.base_url, a.max_turns))
+    asyncio.run(run(a.provider, a.model, a.prompt, a.base_url, a.max_turns, a.tier))
 
 
 if __name__ == "__main__":
