@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="x-agent-kit: your AI growth team for X, built for open source">
+  <defs>
+    <radialGradient id="b-glow1" cx="0.18" cy="0.2" r="0.6"><stop offset="0" stop-color="#1D9BF0" stop-opacity=".28"/><stop offset="1" stop-color="#1D9BF0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b-glow2" cx="0.9" cy="0.95" r="0.55"><stop offset="0" stop-color="#F5A623" stop-opacity=".18"/><stop offset="1" stop-color="#F5A623" stop-opacity="0"/></radialGradient>
+    <pattern id="b-dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.4" fill="#E7ECF0" fill-opacity=".12"/></pattern>
+    <linearGradient id="b-bubble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5BBEFF"/><stop offset="1" stop-color="#1D9BF0"/></linearGradient>
+  </defs>
+  <rect width="1280" height="640" fill="#0B0F14"/>
+  <rect width="1280" height="640" fill="url(#b-dots)"/>
+  <rect width="1280" height="640" fill="url(#b-glow1)"/>
+  <rect width="1280" height="640" fill="url(#b-glow2)"/>
+  <g transform="translate(0 -28)">
+  <!-- logo mark -->
+  <g transform="translate(96 170) scale(0.58)">
+    <path d="M146 124 H366 a50 50 0 0 1 50 50 V302 a50 50 0 0 1 -50 50 H226 L152 408 L164 352 H146 a50 50 0 0 1 -50 -50 V174 a50 50 0 0 1 50 -50 Z" fill="url(#b-bubble)"/>
+    <path d="M172 200 L236 240 L172 280" fill="none" stroke="#0B0F14" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M266 290 H346" fill="none" stroke="#0B0F14" stroke-width="32" stroke-linecap="round"/>
+    <path d="M412 72 C416 104 428 116 460 120 C428 124 416 136 412 168 C408 136 396 124 364 120 C396 116 408 104 412 72 Z" fill="#F5A623" stroke="#0B0F14" stroke-width="10" stroke-linejoin="round"/>
+  </g>
+  <text x="400" y="292" font-family="Inter Display, Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="112" font-weight="800" fill="#E7ECF0" letter-spacing="-3">x-agent-kit</text>
+  <text x="404" y="358" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="36" fill="#AEB7C0">Your AI growth team for X. Built for open source.</text>
+  <!-- feature pills -->
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="600" fill="#E7ECF0">
+    <rect x="404" y="404" width="160" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="484" y="437" text-anchor="middle">9 skills</text>
+    <rect x="578" y="404" width="160" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="658" y="437" text-anchor="middle">5 agents</text>
+    <rect x="752" y="404" width="200" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="852" y="437" text-anchor="middle">12 MCP tools</text>
+    <rect x="966" y="404" width="210" height="50" rx="25" fill="#151C25" stroke="#F5A623" stroke-width="2"/><text x="1071" y="437" text-anchor="middle" fill="#F5A623">MIT licensed</text>
+  </g>
+  <text x="404" y="524" font-family="JetBrains Mono, DejaVu Sans Mono, Menlo, monospace" font-size="24" fill="#1D9BF0" textLength="772" lengthAdjust="spacingAndGlyphs">Claude · Cursor · Copilot · Codex · Gemini · Kimi · Ollama</text>
+  </g>
+</svg>
