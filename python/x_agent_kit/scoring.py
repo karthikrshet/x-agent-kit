@@ -29,7 +29,7 @@ def _grade(n: int) -> str:
     return "A" if n >= 85 else "B" if n >= 70 else "C" if n >= 55 else "D" if n >= 40 else "F"
 
 
-def score_post(text: str, is_thread_start: bool = False) -> Score:
+def score_post(text: str, is_thread_start: bool = False, tier: str = "basic") -> Score:
     """Score one post (or the first post of a thread) from 0-100."""
     t = text.strip()
     first_line = t.splitlines()[0] if t else ""
@@ -94,6 +94,19 @@ def score_post(text: str, is_thread_start: bool = False) -> Score:
     if re.search(r"!{3,}", t):
         safety -= 3
     b["safety"] = max(0, safety)
+
+    # Premium long posts: the feed shows ~280 characters before "Show more", and they get skimmed.
+    if tier == "premium" and weighted_length(t) > 280:
+        paras = [p for p in re.split(r"\n\s*\n", t) if p.strip()]
+        if any(len(p) > 420 for p in paras):
+            b["hygiene"] = max(0, b["hygiene"] - 4)
+            tips.append("Break paragraphs over ~3 lines: long posts are skimmed.")
+        if weighted_length(t) > 600 and len(paras) < 3:
+            b["hygiene"] = max(0, b["hygiene"] - 4)
+            tips.append("Add blank lines between ideas so the long post is skimmable.")
+        fold = t[:280]
+        if not re.search(r"[:.!?]", fold):
+            tips.append("Readers see ~280 characters before 'Show more': land the hook and promise there.")
 
     # Length sanity.
     if weighted_length(t) < 40:
