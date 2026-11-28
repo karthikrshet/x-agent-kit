@@ -2,7 +2,7 @@
 name: Scheduled X posts
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,11 @@ jobs:
           x-api-secret: ${{ secrets.X_API_SECRET }}
           x-access-token: ${{ secrets.X_ACCESS_TOKEN }}
           x-access-secret: ${{ secrets.X_ACCESS_SECRET }}
+          # Optional cross-posting for items with `also: [bluesky, linkedin]`:
+          bluesky-handle: ${{ secrets.BLUESKY_HANDLE }}
+          bluesky-app-password: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          linkedin-access-token: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          linkedin-author-urn: ${{ secrets.LINKEDIN_AUTHOR_URN }}
       - name: Commit queue status
         if: always()
         run: |
