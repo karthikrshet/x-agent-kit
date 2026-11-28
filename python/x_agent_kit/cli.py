@@ -67,8 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     t = sub.add_parser("text", help="Validate a single post")
     t.add_argument("text", nargs="+")
 
-    th = sub.add_parser("thread", help="Validate a thread file ('---' separates posts); '-' reads stdin")
-    th.add_argument("path")
+    th = sub.add_parser("thread", help="Validate thread files ('---' separates posts); '-' reads stdin")
+    th.add_argument("paths", nargs="+")
 
     sc = sub.add_parser("score", help="Heuristic reach score (0-100) for a post, or a thread with --thread FILE")
     sc.add_argument("text", nargs="*")
@@ -97,10 +97,11 @@ def main(argv: list[str] | None = None) -> int:
         _print(report, args.format, None, args.strict)
         ok = report.ok(args.strict)
     elif args.cmd == "thread":
-        report = Report(checked=1)
-        report.extend(validate_thread(_read(args.path), args.max_length))
-        _print(report, args.format, None if args.path == "-" else args.path, args.strict)
-        ok = report.ok(args.strict)
+        for path in args.paths:
+            report = Report(checked=1)
+            report.extend(validate_thread(_read(path), args.max_length))
+            _print(report, args.format, None if path == "-" else path, args.strict)
+            ok = ok and report.ok(args.strict)
 
     elif args.cmd == "score":
         s = score_thread(_read(args.thread)) if args.thread else score_post(" ".join(args.text))
