@@ -33,17 +33,14 @@ inputs:
     description: "X API key (consumer key). Not needed for validate mode"
     required: false
   x-api-secret:
-    required: false
     description: "X API secret (consumer secret)"
-    required: true
+    required: false
   x-access-token:
-    required: false
     description: "X access token (user context, Read and Write)"
-    required: true
-  x-access-secret:
     required: false
+  x-access-secret:
     description: "X access token secret"
-    required: true
+    required: false
 
 outputs:
   urls:
