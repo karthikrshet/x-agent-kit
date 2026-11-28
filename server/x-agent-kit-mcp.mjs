@@ -44797,7 +44797,220 @@ function splitWords(sentence, budget) {
   return current && out.push(current), out;
 }
 
+// src/playbook.ts
+var LIMITS = { basic: 280, premium: 25e3 }, FOLD = 280;
+function tierFromEnv(env = process.env) {
+  return (env.X_ACCOUNT_TIER ?? "").toLowerCase() === "premium" ? "premium" : "basic";
+}
+var PLAYBOOK = `# X growth playbook (x-agent-kit)
+
+You write X (Twitter) posts that earn reach honestly. Follow every rule below.
+
+## 1. What the algorithm rewards
+X open-sourced its "For You" ranking in 2023. Its heavy ranker weighted predicted actions:
+reply that the author engages with +75 \xB7 reply +13.5 \xB7 profile click \u2192 engagement +12 \xB7
+click into conversation \u2192 engagement +11 \xB7 dwell 2+ min in conversation +10 \xB7 repost +1 \xB7 like +0.5 \xB7
+"show less"/mute/block \u221274 \xB7 report \u2212369. X has evolved since, but the direction holds:
+**conversation beats likes, and negative feedback is catastrophic.** So:
+- Write posts people want to *reply to*: end with a genuine, specific question when it fits.
+- Earn dwell: concrete, useful substance worth reading for 10+ seconds.
+- Earn profile clicks: show credibility (what you built, what you learned).
+- Never bait (no "RT if", "follow for follow", rage bait, misleading claims). It triggers \u221274/\u2212369 signals.
+- Links: outbound links in the main post are widely observed to reduce reach. Put the link in the LAST post
+  of a thread or in a reply under a single post.
+
+## 2. Hooks (the first line decides everything)
+Lead with the most surprising TRUE thing. Patterns: outcome + number ("I cut CI from 14 min to 3"),
+before \u2192 after, mistake ("I shipped 40 releases without announcing one"), contrarian (with evidence),
+curiosity gap, list promise ("7 tools that\u2026"), build-in-public ("Day 30 of\u2026"), teardown, how-to, proof, story.
+Banned openers: "Excited to share", "Thrilled to announce", "A thread \u{1F9F5}", "Check out", "Just wanted to".
+Banned words: game-changer, revolutionary, insane, mind-blowing, unlock, dive in.
+
+## 3. Account tiers and formats
+**Basic accounts: 280 weighted characters per post** (URLs count 23, emoji and CJK count 2).
+- Single post: hook \u2192 one concrete detail \u2192 question. Under ~240 characters reads best.
+- Thread (4-8 posts) when there's more to say: one idea per post, every post understandable alone,
+  numbering " 1/n" optional, main link in the last post, final post = takeaway + CTA.
+
+**Premium accounts: one post up to 25,000 characters.** But the feed shows only about the first 280
+characters before "Show more", so:
+- **The first 280 characters must work alone:** hook + promise of what the reader gets ("Here's the setup:").
+- Structure for skimming: short paragraphs (1-3 lines), a blank line between them, "\u2022" bullets or "1." steps,
+  at most one emoji per section as a visual marker.
+- Ideal long post: 600-2,000 characters. Go longer only for genuine deep dives.
+- Prefer one long post over a thread when the ideas form one argument; prefer a thread when each point
+  stands alone and can be quoted separately.
+- Bold/italic: X's composer supports them for Premium, but the API does not. If the post will be published
+  through a tool, mark suggested emphasis as **like this** under "MANUAL FORMATTING" and keep the post itself
+  plain. Never use Unicode "\u{1D5EF}\u{1D5FC}\u{1D5F9}\u{1D5F1}" letters: screen readers can't read them and search can't find them.
+
+## 4. Always
+- Never invent metrics, users, quotes, features or results. Use only facts you were given; ask if a number is needed.
+- At most 1-2 relevant hashtags in total (zero is fine). No hashtag stuffing.
+- Plain, specific words in the author's voice. Sentence case. No ALL CAPS shouting.
+- Check length before finalizing (x_count / x_format_post tools if available).
+
+## 5. Output: a post package
+Unless asked for something else, reply with:
+
+TIER: basic | premium
+FORMAT: single | thread (N posts) | long post
+HOOK OPTIONS:
+1. \u2026
+2. \u2026
+3. \u2026
+POST:
+<the final post, ready to paste. For threads: posts separated by a line containing only --->
+FIRST REPLY: <optional: link + one line of context>
+MEDIA: <optional: image/GIF/video idea + alt text>
+MANUAL FORMATTING: <Premium only, optional: phrases to bold in X's composer>
+HASHTAGS: <0-2>
+BEST TIME: <when the audience is awake, e.g. weekday 9-10am or 7-9pm in their timezone>
+WHY IT WORKS: <2-3 bullets tied to the signals above>
+`, tierLine = (t) => (t ?? "basic").toLowerCase() === "premium" ? "Account tier: PREMIUM (long posts up to 25,000 characters; first ~280 characters show before 'Show more')." : "Account tier: BASIC (280 weighted characters per post; use a thread for more).", PROMPTS = [
+  {
+    name: "x_viral_post",
+    title: "Write a hooked X post",
+    description: "A fully formatted, algorithm-aware X post package about a topic, for a basic or Premium account.",
+    args: {
+      topic: { description: "What the post is about (facts, links, numbers you can use)", required: !0 },
+      tier: { description: "basic (280) or premium (25,000)" },
+      audience: { description: "Who it's for, e.g. 'backend developers'" },
+      voice: { description: "How the author sounds" }
+    },
+    task: (a) => `${tierLine(a.tier)}
+Audience: ${a.audience ?? "developers"}
+Voice: ${a.voice ?? "friendly, specific, builder to builder"}
+
+Write the post package for:
+${a.topic}`
+  },
+  {
+    name: "x_thread",
+    title: "Turn content into an X thread or long post",
+    description: "Turn a README, blog post, changelog or notes into a thread (basic) or a long post (Premium).",
+    args: {
+      source: { description: "The content to turn into a thread", required: !0 },
+      tier: { description: "basic or premium" },
+      goal: { description: "What readers should do or take away" }
+    },
+    task: (a) => `${tierLine(a.tier)}
+Goal: ${a.goal ?? "readers understand it and try the project"}
+For basic, write a 4-8 post thread; for premium, choose a long post or a thread and say why.
+
+<source>
+${a.source}
+</source>`
+  },
+  {
+    name: "x_premium_long_post",
+    title: "Write a Premium long post",
+    description: "A skimmable long-form X post (Premium) whose first 280 characters hook on their own.",
+    args: {
+      topic: { description: "Topic or source material", required: !0 },
+      length: { description: "short (600-1,000), medium (1,000-2,000) or deep (2,000-5,000)" }
+    },
+    task: (a) => `${tierLine("premium")}
+Target length: ${a.length ?? "medium (1,000-2,000 characters)"}
+The first 280 characters must hook and promise; then short paragraphs and bullets. Include MANUAL FORMATTING suggestions.
+
+${a.topic}`
+  },
+  {
+    name: "x_rewrite",
+    title: "Optimize an existing draft",
+    description: "Rewrite a draft for reach: stronger hook, reply-worthy ending, correct length for the tier.",
+    args: {
+      draft: { description: "The draft post", required: !0 },
+      tier: { description: "basic or premium" }
+    },
+    task: (a) => `${tierLine(a.tier)}
+Score the draft 1-10 on hook, specificity, reply potential and skimmability, then give the improved post package. Keep the author's facts and voice.
+
+<draft>
+${a.draft}
+</draft>`
+  },
+  {
+    name: "x_repurpose_linkedin",
+    title: "Repurpose a LinkedIn post for X",
+    description: "Turn a LinkedIn post into a native X post or thread: shorter, punchier, no corporate tone.",
+    args: {
+      linkedin_post: { description: "The LinkedIn post text", required: !0 },
+      tier: { description: "basic or premium" }
+    },
+    task: (a) => `${tierLine(a.tier)}
+Repurpose for X. Keep the insight, drop the corporate tone, LinkedIn-style line-per-sentence formatting and "Agree?" endings.
+
+<linkedin>
+${a.linkedin_post}
+</linkedin>`
+  },
+  {
+    name: "x_quote",
+    title: "Draft a quote post",
+    description: "A quote post that adds your own insight to someone else's post (posted from the app if your API access can't quote).",
+    args: {
+      post: { description: "The post you're quoting", required: !0 },
+      angle: { description: "Your take: agree and extend, a counterpoint, a data point, a how-to" },
+      tier: { description: "basic or premium" }
+    },
+    task: (a) => `${tierLine(a.tier)}
+Write 3 quote-post options (angle: ${a.angle ?? "add a specific insight or example"}). Each must add something the original doesn't: a number, an example, a counterpoint, a how-to. No "This \u{1F446}", no "So true". Credit the idea, never mock the author.
+
+<quoted_post>
+${a.post}
+</quoted_post>`
+  },
+  {
+    name: "x_dm_cta",
+    title: "Write a DM call-to-action",
+    description: "A closing line that invites interested readers to DM you, plus reply drafts for the DMs that come in (never sent automatically).",
+    args: {
+      offer: { description: "What people get by messaging you: a guide, a demo, help with X", required: !0 },
+      post: { description: "The post the CTA closes (optional)" }
+    },
+    task: (a) => `Write: (1) 3 closing lines that invite readers to DM a specific keyword for ${a.offer} (low-pressure, one line each, no fake scarcity); (2) a short, friendly reply template for when someone DMs the keyword; (3) a follow-up for 3 days later if they asked a question. Never suggest automated or unsolicited DMs: these are drafts for the author to send by hand.${a.post ? `
+
+<post>
+${a.post}
+</post>` : ""}`
+  },
+  {
+    name: "x_reply",
+    title: "Draft a reply",
+    description: "A short, specific reply that keeps a conversation going (for posts that mention you).",
+    args: {
+      post: { description: "The post you're replying to", required: !0 },
+      goal: { description: "e.g. thank, answer, point to docs" }
+    },
+    task: (a) => `Draft 3 reply options under 200 characters each (goal: ${a.goal ?? "be helpful and keep the conversation going"}). Specific to what they said, no generic thanks, no links unless they help. Never argue.
+
+<post>
+${a.post}
+</post>`
+  }
+];
+function renderPrompt(def, args) {
+  return `${PLAYBOOK}
+---
+
+${def.task(args)}`;
+}
+
 // src/client.ts
+var ThreadError = class extends Error {
+  constructor(posted, remaining, reason) {
+    super(
+      `Thread stopped after ${posted.length}/${posted.length + remaining.length} posts: ${reason}. ` + (posted.length ? `Paste the remaining ${remaining.length} post(s) as replies to ${posted[posted.length - 1].url}.` : "")
+    );
+    this.posted = posted;
+    this.remaining = remaining;
+    this.name = "ThreadError";
+  }
+  posted;
+  remaining;
+};
 function configFromEnv(env = process.env) {
   return {
     appKey: env.X_API_KEY,
@@ -44806,13 +45019,15 @@ function configFromEnv(env = process.env) {
     accessSecret: env.X_ACCESS_SECRET,
     bearerToken: env.X_BEARER_TOKEN,
     dryRun: ["1", "true", "yes"].includes((env.X_DRY_RUN ?? "").toLowerCase()),
-    maxLength: env.X_MAX_LENGTH ? Number(env.X_MAX_LENGTH) : 280
+    tier: tierFromEnv(env),
+    // X_MAX_LENGTH overrides the tier's limit (e.g. for testing).
+    maxLength: env.X_MAX_LENGTH ? Number(env.X_MAX_LENGTH) : LIMITS[tierFromEnv(env)]
   };
 }
 var XClient = class {
   constructor(cfg) {
     this.cfg = cfg;
-    this.dryRun = !!cfg.dryRun, this.maxLength = cfg.maxLength ?? 280, cfg.appKey && cfg.appSecret && cfg.accessToken && cfg.accessSecret && (this.rw = new import_twitter_api_v2.TwitterApi({
+    this.dryRun = !!cfg.dryRun, this.tier = cfg.tier ?? "basic", this.maxLength = cfg.maxLength ?? LIMITS[this.tier], cfg.appKey && cfg.appSecret && cfg.accessToken && cfg.accessSecret && (this.rw = new import_twitter_api_v2.TwitterApi({
       appKey: cfg.appKey,
       appSecret: cfg.appSecret,
       accessToken: cfg.accessToken,
@@ -44825,6 +45040,7 @@ var XClient = class {
   username;
   dryRun;
   maxLength;
+  tier;
   fakeId = 1e6;
   writer() {
     if (!this.rw)
@@ -44862,17 +45078,19 @@ var XClient = class {
     let res = await this.writer().v2.tweet(payload);
     return { id: res.data.id, text: res.data.text, url: await this.urlFor(res.data.id) };
   }
-  /** Post a list of texts as a reply chain. Stops on first failure and reports what was posted. */
+  /**
+   * Post a list of texts as a reply chain. If X refuses a post partway (e.g. API reply limits),
+   * it throws a ThreadError that lists what was posted and the remaining posts to paste by hand.
+   */
   async thread(texts, opts = {}) {
     texts.forEach((t) => this.assertLength(t));
     let posted = [], parent = opts.replyTo;
-    for (let t of texts)
+    for (let [i, t] of texts.entries())
       try {
         let p = await this.post(t, { replyTo: parent });
         posted.push(p), parent = p.id;
       } catch (err) {
-        let msg = err instanceof Error ? err.message : String(err);
-        throw new Error(`Thread failed after ${posted.length}/${texts.length} posts: ${msg}`);
+        throw new ThreadError(posted, texts.slice(i), err instanceof Error ? err.message : String(err));
       }
     return posted;
   }
@@ -44919,7 +45137,7 @@ function addToQueue(path, item) {
   let q = loadQueue(path), id = item.id ?? randomUUID().slice(0, 8);
   if (q.posts.some((p) => p.id === id)) throw new Error(`Queue already has an item with id "${id}"`);
   let entry = { id, at: item.at, text: item.text, thread: item.thread, status: "pending" };
-  return q.posts.push(entry), q.posts.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), saveQueue(path, q), entry;
+  return item.also?.length && (entry.also = item.also), q.posts.push(entry), q.posts.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), saveQueue(path, q), entry;
 }
 
 // src/release.ts
@@ -44945,9 +45163,60 @@ function extractHighlights(md) {
   ).filter((l) => l.length > 3 && !/^(full changelog|new contributors)/i.test(l)).map((l) => l.length > 90 ? `${l.slice(0, 87)}...` : l);
 }
 
+// src/format.ts
+var URL_RE = /https?:\/\/\S+/, HASHTAG_RE = /(^|\s)#\w+/g, FAKE_BOLD_RE = /[\u{1D400}-\u{1D7FF}]/u, WEAK_OPENER_RE = /^(excited to|thrilled to|so,|just wanted to|check out|a thread|🧵)/i, BAIT_RE = /(follow for follow|f4f|like for like|rt (if|to win)|retweet (if|to win))/i, QUESTION_RE = /\?\s*$|\b(what do you think|which one|how do you|what's your|tell me)\b/i;
+function bannedFromEnv(env = process.env) {
+  return (env.X_BANNED_WORDS ?? "").split(",").map((w) => w.trim()).filter(Boolean);
+}
+function tidy(text) {
+  return text.replace(/\r\n/g, `
+`).replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, `
+
+`).trim();
+}
+function formatPost(input2, tier = "basic", format = "auto", banned = bannedFromEnv()) {
+  let text = tidy(input2), limit = LIMITS[tier], checks = [], explicitThread = /\n\s*---\s*\n/.test(text), shape;
+  format === "thread" || format === "auto" && explicitThread ? shape = "thread" : format === "long" || format === "auto" && tier === "premium" && weightedLength(text) > LIMITS.basic ? shape = "long" : format === "single" ? shape = "single" : shape = weightedLength(text) <= LIMITS.basic ? "single" : "thread", shape === "long" && tier !== "premium" && (checks.push({ level: "error", message: "Long posts need X Premium. Use a thread, or set tier to premium." }), shape = "thread");
+  let posts = (shape === "thread" ? splitThread(text, { maxLength: LIMITS.basic }) : [text]).map((t, i) => ({ n: i + 1, length: weightedLength(t), text: t })), first = posts[0]?.text ?? "", all = posts.map((p) => p.text).join(`
+`);
+  for (let p of posts) {
+    let max = shape === "long" ? limit : LIMITS.basic;
+    p.length > max && checks.push({ level: "error", message: `Post ${p.n} is ${p.length}/${max} characters.` });
+  }
+  text || checks.push({ level: "error", message: "The post is empty." });
+  let firstLine = first.split(`
+`)[0];
+  WEAK_OPENER_RE.test(firstLine) && checks.push({ level: "warning", message: "Weak opener: lead with the outcome or the most surprising true fact." }), !/\d/.test(firstLine) && !/(→|->|\bvs\b|\binstead of\b|\bwithout\b|\?)/i.test(firstLine) && checks.push({ level: "tip", message: "Hooks with a concrete number, contrast or question tend to stop the scroll." });
+  let last = posts[posts.length - 1]?.text ?? "";
+  QUESTION_RE.test(last) || checks.push({ level: "tip", message: "End with a genuine question: replies are weighted far above likes." }), shape === "thread" && posts.length > 1 && URL_RE.test(first) && checks.push({ level: "warning", message: "Link in the first post: move it to the last post." }), shape !== "thread" && URL_RE.test(text) && checks.push({ level: "tip", message: "Outbound links tend to reduce reach: consider putting the link in a first reply." }), URL_RE.test(all) && checks.push({ level: "tip", message: "Via the X API, a post with a link costs $0.20 instead of $0.015 (pay-per-use pricing, Nov 2026)." });
+  for (let w of banned)
+    w && new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(all) && checks.push({ level: "error", message: `Contains "${w}" from your banned words list.` });
+  let tags = all.match(HASHTAG_RE)?.length ?? 0;
+  tags > 2 && checks.push({ level: "warning", message: `${tags} hashtags: use at most 1-2.` }), BAIT_RE.test(all) && checks.push({ level: "error", message: "Engagement bait ('RT if', 'follow for follow') gets posts down-ranked or reported." }), FAKE_BOLD_RE.test(all) && checks.push({ level: "warning", message: "Unicode 'bold' letters can't be read by screen readers or found by search. Use plain text, and bold in X's composer if needed." });
+  let preview;
+  if (shape === "long") {
+    preview = cutAtFold(text), !/[:.!?]\s*$/.test(preview.trim()) && weightedLength(text) > FOLD && checks.push({ level: "tip", message: "The feed cuts the post at about 280 characters: end that part on a complete hook + promise." });
+    let paras = text.split(/\n\s*\n/);
+    paras.some((p) => p.length > 420) && checks.push({ level: "warning", message: "Break paragraphs over ~3 lines: long posts are skimmed." }), weightedLength(text) > 600 && paras.length < 3 && checks.push({ level: "warning", message: "Add blank lines between ideas so the post is skimmable." }), weightedLength(text) > 5e3 && checks.push({ level: "tip", message: "Over 5,000 characters: most readers stop earlier; consider an X Article or a thread." });
+  }
+  return { tier, limit, format: shape, posts, preview, checks };
+}
+function cutAtFold(text) {
+  if (weightedLength(text) <= FOLD) return text;
+  let out = "";
+  for (let word of text.split(/(\s+)/)) {
+    if (weightedLength(out + word) > FOLD) break;
+    out += word;
+  }
+  return out.trimEnd() + "\u2026";
+}
+
 // src/mcp.ts
+import { existsSync as existsSync2, readdirSync, readFileSync as readFileSync2 } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 external_exports.config({ jitless: !0 });
-var client = new XClient(configFromEnv()), QUEUE = process.env.X_QUEUE_FILE ?? "x-queue.yaml", server = new McpServer({ name: "x-agent-kit", version: "0.1.0" }), ok = (data) => ({
+var client = new XClient(configFromEnv()), QUEUE = process.env.X_QUEUE_FILE ?? "x-queue.yaml", server = new McpServer({ name: "x-agent-kit", version: "0.3.0" }), ok = (data) => ({
   content: [{ type: "text", text: typeof data == "string" ? data : JSON.stringify(data, null, 2) }]
 }), fail = (err) => ({
   content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }],
@@ -44956,9 +45225,55 @@ var client = new XClient(configFromEnv()), QUEUE = process.env.X_QUEUE_FILE ?? "
   try {
     return ok(await fn(args));
   } catch (e) {
-    return fail(e);
+    return e instanceof ThreadError ? { content: [{ type: "text", text: JSON.stringify({ error: e.message, posted: e.posted, paste_manually: e.remaining }, null, 2) }], isError: !0 } : fail(e);
   }
 }, dryNote = client.dryRun ? " (DRY RUN: nothing is actually posted)" : "";
+server.registerTool(
+  "x_format_post",
+  {
+    description: "Shape text into a ready-to-post X format for the account tier (basic: 280 per post, threads; premium: long posts up to 25,000) and check it against what X's ranking rewards (hook, question, link placement, hashtags, bait, skimmability). Does not post.",
+    inputSchema: {
+      text: external_exports.string(),
+      tier: external_exports.enum(["basic", "premium"]).optional().describe("Defaults to X_ACCOUNT_TIER (basic)"),
+      format: external_exports.enum(["auto", "single", "thread", "long"]).optional()
+    }
+  },
+  safe(
+    ({ text, tier, format }) => formatPost(text, tier ?? client.tier, format ?? "auto")
+  )
+);
+for (let def of PROMPTS) {
+  let argsSchema = Object.fromEntries(
+    Object.entries(def.args).map(([k, v]) => [k, v.required ? external_exports.string().describe(v.description) : external_exports.string().optional().describe(v.description)])
+  );
+  server.registerPrompt(def.name, { title: def.title, description: def.description, argsSchema }, (args) => ({
+    messages: [{ role: "user", content: { type: "text", text: renderPrompt(def, args) } }]
+  }));
+}
+server.registerPrompt(
+  "x_system_prompt",
+  { title: "X growth system prompt", description: "The full playbook as a system prompt for any model: hooks, algorithm signals, basic vs Premium formats, post package output." },
+  () => ({ messages: [{ role: "user", content: { type: "text", text: PLAYBOOK } }] })
+);
+server.registerResource(
+  "playbook",
+  "x-agent-kit://playbook",
+  { title: "X growth playbook", description: "How to write posts X's ranking rewards, for basic and Premium accounts", mimeType: "text/markdown" },
+  async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: PLAYBOOK }] })
+);
+var skillsDir = fileURLToPath(new URL("../skills", import.meta.url));
+if (existsSync2(skillsDir))
+  for (let name of readdirSync(skillsDir)) {
+    let file2 = join(skillsDir, name, "SKILL.md");
+    if (!existsSync2(file2)) continue;
+    let desc = /description:\s*(.+)/.exec(readFileSync2(file2, "utf8"))?.[1]?.trim() ?? name;
+    server.registerResource(
+      `skill-${name}`,
+      `x-agent-kit://skills/${name}`,
+      { title: name, description: desc, mimeType: "text/markdown" },
+      async (uri) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: readFileSync2(file2, "utf8") }] })
+    );
+  }
 server.registerTool(
   "x_whoami",
   { description: "Return the authenticated X account." + dryNote, inputSchema: {} },
@@ -44967,12 +45282,12 @@ server.registerTool(
 server.registerTool(
   "x_count",
   {
-    description: "Count a draft's weighted length the way X does (URLs=23, emoji=2). Use before posting.",
+    description: "Count a draft's weighted length the way X does (URLs=23, emoji=2) against the account tier's limit (basic 280, premium 25,000).",
     inputSchema: { text: external_exports.string() }
   },
   safe(({ text }) => {
     let len = weightedLength(text);
-    return { weightedLength: len, max: client.maxLength, fits: len <= client.maxLength };
+    return { weightedLength: len, max: client.maxLength, tier: client.tier, fits: len <= client.maxLength };
   })
 );
 server.registerTool(
@@ -44986,7 +45301,7 @@ server.registerTool(
 server.registerTool(
   "x_post",
   {
-    description: "Publish a single post to X. Only call after the user approved the exact text." + dryNote,
+    description: "Publish a single post to X. Only call after the user approved the exact text. Note: X only allows API replies (reply_to) to posts whose author mentioned or quoted you; for anyone else, give the user a draft to paste." + dryNote,
     inputSchema: {
       text: external_exports.string(),
       reply_to: external_exports.string().optional().describe("Post ID to reply to"),
@@ -45053,11 +45368,12 @@ server.registerTool(
       text: external_exports.string(),
       at: external_exports.string().describe("ISO 8601 time with offset, e.g. 2026-12-01T09:30:00+05:30"),
       thread: external_exports.boolean().optional(),
-      id: external_exports.string().optional()
+      id: external_exports.string().optional(),
+      also: external_exports.array(external_exports.enum(["bluesky", "linkedin"])).optional().describe("Also cross-post to these networks")
     }
   },
   safe(
-    ({ text, at, thread, id }) => addToQueue(QUEUE, { text, at, thread, id })
+    ({ text, at, thread, id, also }) => addToQueue(QUEUE, { text, at, thread, id, also })
   )
 );
 server.registerTool(
@@ -45083,4 +45399,4 @@ server.registerTool(
   )
 );
 await server.connect(new StdioServerTransport());
-console.error(`x-agent-kit MCP server running${client.dryRun ? " in DRY RUN mode" : ""}`);
+console.error(`x-agent-kit MCP server running (${client.tier} tier)${client.dryRun ? " in DRY RUN mode" : ""}`);

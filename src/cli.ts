@@ -13,7 +13,7 @@ Usage:
   x-agent-kit thread <file|-> [--no-numbering]  Split a file into a thread and publish
   x-agent-kit preview <file|->              Show how text would be split (no posting)
   x-agent-kit count "<text>"                Weighted length check
-  x-agent-kit queue add "<text>" --at <ISO> [--thread] [--id x]
+  x-agent-kit queue add "<text>" --at <ISO> [--thread] [--id x] [--also bluesky,linkedin]
   x-agent-kit queue list
   x-agent-kit queue run                     Publish due items (used by the GitHub Action)
   x-agent-kit release --repo o/n --tag v1 --url <url> [--name N] [--notes-file f] [--template T] [--post]
@@ -46,6 +46,7 @@ async function main() {
       at: { type: "string" },
       thread: { type: "boolean" },
       id: { type: "string" },
+      also: { type: "string" },
       "no-numbering": { type: "boolean" },
       repo: { type: "string" },
       tag: { type: "string" },
@@ -114,6 +115,7 @@ async function main() {
           at: values.at,
           thread: values.thread,
           id: values.id,
+          also: values.also ? values.also.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
         });
         console.log(`Queued "${item.id}" for ${item.at} in ${queuePath}`);
       } else if (sub === "list") {
@@ -126,7 +128,11 @@ async function main() {
         if (!q.posts.length) console.log("(queue is empty)");
       } else if (sub === "run") {
         const { posted, failed } = await runQueue(queuePath, client);
-        for (const p of posted) console.log(`${tag}✓ ${p.id} → ${p.urls?.join(", ")}`);
+        for (const p of posted) {
+          console.log(`${tag}✓ ${p.id} → ${p.urls?.join(", ")}`);
+          for (const [n, u] of Object.entries(p.also_urls ?? {})) console.log(`   ↳ ${n}: ${u}`);
+          for (const [n, e] of Object.entries(p.also_errors ?? {})) console.error(`   ↳ ${n} failed: ${e}`);
+        }
         for (const f of failed) console.error(`✗ ${f.id}: ${f.error}`);
         if (!posted.length && !failed.length) console.log("Nothing due.");
         setOutput("posted_count", String(posted.length));

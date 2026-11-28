@@ -9107,19 +9107,19 @@ var require_autoLinkWithJSON = __commonJS({
     });
     exports.default = _default;
     var _autoLinkEntities = _interopRequireDefault(require_autoLinkEntities()), _modifyIndicesFromUnicodeToUTF = _interopRequireDefault(require_modifyIndicesFromUnicodeToUTF16());
-    function _default(text, json, options) {
-      if (json.user_mentions)
-        for (var i = 0; i < json.user_mentions.length; i++)
-          json.user_mentions[i].screenName = json.user_mentions[i].screen_name;
-      if (json.hashtags)
-        for (var i = 0; i < json.hashtags.length; i++)
-          json.hashtags[i].hashtag = json.hashtags[i].text;
-      if (json.symbols)
-        for (var i = 0; i < json.symbols.length; i++)
-          json.symbols[i].cashtag = json.symbols[i].text;
+    function _default(text, json2, options) {
+      if (json2.user_mentions)
+        for (var i = 0; i < json2.user_mentions.length; i++)
+          json2.user_mentions[i].screenName = json2.user_mentions[i].screen_name;
+      if (json2.hashtags)
+        for (var i = 0; i < json2.hashtags.length; i++)
+          json2.hashtags[i].hashtag = json2.hashtags[i].text;
+      if (json2.symbols)
+        for (var i = 0; i < json2.symbols.length; i++)
+          json2.symbols[i].cashtag = json2.symbols[i].text;
       var entities = [];
-      for (var key in json)
-        entities = entities.concat(json[key]);
+      for (var key in json2)
+        entities = entities.concat(json2[key]);
       return (0, _modifyIndicesFromUnicodeToUTF.default)(text, entities), (0, _autoLinkEntities.default)(text, entities, options);
     }
     module.exports = exports.default;
@@ -12178,17 +12178,17 @@ var require_stringifyString = __commonJS({
       return !0;
     }
     function doubleQuotedString(value, ctx) {
-      let json = JSON.stringify(value);
+      let json2 = JSON.stringify(value);
       if (ctx.options.doubleQuotedAsJSON)
-        return json;
+        return json2;
       let { implicitKey } = ctx, minMultiLineLength = ctx.options.doubleQuotedMinMultiLineLength, indent = ctx.indent || (containsDocumentMarker(value) ? "  " : ""), str = "", start = 0;
-      for (let i = 0, ch = json[i]; ch; ch = json[++i])
-        if (ch === " " && json[i + 1] === "\\" && json[i + 2] === "n" && (str += json.slice(start, i) + "\\ ", i += 1, start = i, ch = "\\"), ch === "\\")
-          switch (json[i + 1]) {
+      for (let i = 0, ch = json2[i]; ch; ch = json2[++i])
+        if (ch === " " && json2[i + 1] === "\\" && json2[i + 2] === "n" && (str += json2.slice(start, i) + "\\ ", i += 1, start = i, ch = "\\"), ch === "\\")
+          switch (json2[i + 1]) {
             case "u":
               {
-                str += json.slice(start, i);
-                let code = json.substr(i + 2, 4);
+                str += json2.slice(start, i);
+                let code = json2.substr(i + 2, 4);
                 switch (code) {
                   case "0000":
                     str += "\\0";
@@ -12215,27 +12215,27 @@ var require_stringifyString = __commonJS({
                     str += "\\P";
                     break;
                   default:
-                    code.substr(0, 2) === "00" ? str += "\\x" + code.substr(2) : str += json.substr(i, 6);
+                    code.substr(0, 2) === "00" ? str += "\\x" + code.substr(2) : str += json2.substr(i, 6);
                 }
                 i += 5, start = i + 1;
               }
               break;
             case "n":
-              if (implicitKey || json[i + 2] === '"' || json.length < minMultiLineLength)
+              if (implicitKey || json2[i + 2] === '"' || json2.length < minMultiLineLength)
                 i += 1;
               else {
-                for (str += json.slice(start, i) + `
+                for (str += json2.slice(start, i) + `
 
-`; json[i + 2] === "\\" && json[i + 3] === "n" && json[i + 4] !== '"'; )
+`; json2[i + 2] === "\\" && json2[i + 3] === "n" && json2[i + 4] !== '"'; )
                   str += `
 `, i += 2;
-                str += indent, json[i + 2] === " " && (str += "\\"), i += 1, start = i + 1;
+                str += indent, json2[i + 2] === " " && (str += "\\"), i += 1, start = i + 1;
               }
               break;
             default:
               i += 1;
           }
-      return str = start ? str + json.slice(start) : json, implicitKey ? str : foldFlowLines.foldFlowLines(str, indent, foldFlowLines.FOLD_QUOTED, getFoldOptions(ctx, !1));
+      return str = start ? str + json2.slice(start) : json2, implicitKey ? str : foldFlowLines.foldFlowLines(str, indent, foldFlowLines.FOLD_QUOTED, getFoldOptions(ctx, !1));
     }
     function singleQuotedString(value, ctx) {
       if (ctx.options.singleQuote === !1 || ctx.implicitKey && value.includes(`
@@ -14037,11 +14037,11 @@ var require_Document = __commonJS({
           throw new Error("With a null YAML version, the { schema: Schema } option is required");
       }
       // json & jsonArg are only used from toJSON()
-      toJS({ json, jsonArg, mapAsMap, maxAliasCount, onAnchor, reviver } = {}) {
+      toJS({ json: json2, jsonArg, mapAsMap, maxAliasCount, onAnchor, reviver } = {}) {
         let ctx = {
           anchors: /* @__PURE__ */ new Map(),
           doc: this,
-          keep: !json,
+          keep: !json2,
           mapAsMap: mapAsMap === !0,
           mapKeyWarned: !1,
           maxAliasCount: typeof maxAliasCount == "number" ? maxAliasCount : 100
@@ -16818,7 +16818,25 @@ function splitWords(sentence, budget) {
   return current && out.push(current), out;
 }
 
+// src/playbook.ts
+var LIMITS = { basic: 280, premium: 25e3 };
+function tierFromEnv(env = process.env) {
+  return (env.X_ACCOUNT_TIER ?? "").toLowerCase() === "premium" ? "premium" : "basic";
+}
+
 // src/client.ts
+var ThreadError = class extends Error {
+  constructor(posted, remaining, reason) {
+    super(
+      `Thread stopped after ${posted.length}/${posted.length + remaining.length} posts: ${reason}. ` + (posted.length ? `Paste the remaining ${remaining.length} post(s) as replies to ${posted[posted.length - 1].url}.` : "")
+    );
+    this.posted = posted;
+    this.remaining = remaining;
+    this.name = "ThreadError";
+  }
+  posted;
+  remaining;
+};
 function configFromEnv(env = process.env) {
   return {
     appKey: env.X_API_KEY,
@@ -16827,13 +16845,15 @@ function configFromEnv(env = process.env) {
     accessSecret: env.X_ACCESS_SECRET,
     bearerToken: env.X_BEARER_TOKEN,
     dryRun: ["1", "true", "yes"].includes((env.X_DRY_RUN ?? "").toLowerCase()),
-    maxLength: env.X_MAX_LENGTH ? Number(env.X_MAX_LENGTH) : 280
+    tier: tierFromEnv(env),
+    // X_MAX_LENGTH overrides the tier's limit (e.g. for testing).
+    maxLength: env.X_MAX_LENGTH ? Number(env.X_MAX_LENGTH) : LIMITS[tierFromEnv(env)]
   };
 }
 var XClient = class {
   constructor(cfg) {
     this.cfg = cfg;
-    this.dryRun = !!cfg.dryRun, this.maxLength = cfg.maxLength ?? 280, cfg.appKey && cfg.appSecret && cfg.accessToken && cfg.accessSecret && (this.rw = new import_twitter_api_v2.TwitterApi({
+    this.dryRun = !!cfg.dryRun, this.tier = cfg.tier ?? "basic", this.maxLength = cfg.maxLength ?? LIMITS[this.tier], cfg.appKey && cfg.appSecret && cfg.accessToken && cfg.accessSecret && (this.rw = new import_twitter_api_v2.TwitterApi({
       appKey: cfg.appKey,
       appSecret: cfg.appSecret,
       accessToken: cfg.accessToken,
@@ -16846,6 +16866,7 @@ var XClient = class {
   username;
   dryRun;
   maxLength;
+  tier;
   fakeId = 1e6;
   writer() {
     if (!this.rw)
@@ -16883,17 +16904,19 @@ var XClient = class {
     let res = await this.writer().v2.tweet(payload);
     return { id: res.data.id, text: res.data.text, url: await this.urlFor(res.data.id) };
   }
-  /** Post a list of texts as a reply chain. Stops on first failure and reports what was posted. */
+  /**
+   * Post a list of texts as a reply chain. If X refuses a post partway (e.g. API reply limits),
+   * it throws a ThreadError that lists what was posted and the remaining posts to paste by hand.
+   */
   async thread(texts, opts = {}) {
     texts.forEach((t) => this.assertLength(t));
     let posted = [], parent = opts.replyTo;
-    for (let t of texts)
+    for (let [i, t] of texts.entries())
       try {
         let p = await this.post(t, { replyTo: parent });
         posted.push(p), parent = p.id;
       } catch (err) {
-        let msg = err instanceof Error ? err.message : String(err);
-        throw new Error(`Thread failed after ${posted.length}/${texts.length} posts: ${msg}`);
+        throw new ThreadError(posted, texts.slice(i), err instanceof Error ? err.message : String(err));
       }
     return posted;
   }
@@ -16923,6 +16946,100 @@ var XClient = class {
 var import_yaml = __toESM(require_dist3(), 1);
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
+
+// src/networks.ts
+var NETWORKS = ["bluesky", "linkedin"], fetchImpl = (...args) => fetch(...args);
+var BLUESKY_LIMIT = 300, LINKEDIN_LIMIT = 3e3, NUMBERING = /\s\d+\/\d+$/;
+function graphemes(s) {
+  let Seg = Intl.Segmenter;
+  return Seg ? [...new Seg(void 0, { granularity: "grapheme" }).segment(s)].length : [...s].length;
+}
+function linkFacets(text) {
+  let enc = new TextEncoder(), facets = [];
+  for (let m of text.matchAll(/https?:\/\/[^\s)]+/g)) {
+    let start = enc.encode(text.slice(0, m.index)).length;
+    facets.push({
+      index: { byteStart: start, byteEnd: start + enc.encode(m[0]).length },
+      features: [{ $type: "app.bsky.richtext.facet#link", uri: m[0] }]
+    });
+  }
+  return facets;
+}
+async function json(res) {
+  let body = await res.text();
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${body.slice(0, 200)}`);
+  return body ? JSON.parse(body) : {};
+}
+async function postBluesky(posts, env = process.env) {
+  let handle = env.BLUESKY_HANDLE, password = env.BLUESKY_APP_PASSWORD;
+  if (!handle || !password) throw new Error("Set BLUESKY_HANDLE and BLUESKY_APP_PASSWORD");
+  if (posts.find((p) => graphemes(p) > BLUESKY_LIMIT)) throw new Error(`A post is over Bluesky's ${BLUESKY_LIMIT}-character limit`);
+  let service = env.BLUESKY_SERVICE ?? "https://bsky.social", session = await json(
+    await fetchImpl(`${service}/xrpc/com.atproto.server.createSession`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: handle, password })
+    })
+  ), root, parent;
+  for (let text of posts) {
+    let record = { $type: "app.bsky.feed.post", text, createdAt: (/* @__PURE__ */ new Date()).toISOString() }, facets = linkFacets(text);
+    facets.length && (record.facets = facets), root && parent && (record.reply = { root, parent });
+    let out = await json(
+      await fetchImpl(`${service}/xrpc/com.atproto.repo.createRecord`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.accessJwt}` },
+        body: JSON.stringify({ repo: session.did, collection: "app.bsky.feed.post", record })
+      })
+    );
+    parent = { uri: out.uri, cid: out.cid }, root = root ?? parent;
+  }
+  let rkey = root.uri.split("/").pop();
+  return `https://bsky.app/profile/${session.handle ?? handle}/post/${rkey}`;
+}
+async function postLinkedIn(posts, env = process.env) {
+  let token = env.LINKEDIN_ACCESS_TOKEN, author = env.LINKEDIN_AUTHOR_URN;
+  if (!token || !author) throw new Error("Set LINKEDIN_ACCESS_TOKEN and LINKEDIN_AUTHOR_URN");
+  let text = posts.map((p) => p.replace(NUMBERING, "")).join(`
+
+`);
+  if (text.length > LINKEDIN_LIMIT) throw new Error(`Post is over LinkedIn's ${LINKEDIN_LIMIT}-character limit`);
+  let res = await fetchImpl("https://api.linkedin.com/v2/ugcPosts", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Restli-Protocol-Version": "2.0.0" },
+    body: JSON.stringify({
+      author,
+      lifecycleState: "PUBLISHED",
+      specificContent: { "com.linkedin.ugc.ShareContent": { shareCommentary: { text }, shareMediaCategory: "NONE" } },
+      visibility: { "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC" }
+    })
+  });
+  await json(res);
+  let urn = res.headers.get("x-restli-id") ?? "";
+  return urn ? `https://www.linkedin.com/feed/update/${urn}/` : "https://www.linkedin.com/feed/";
+}
+async function crossPost(networks, posts, dryRun, env = process.env) {
+  let out = [];
+  for (let n of networks) {
+    if (!NETWORKS.includes(n)) {
+      out.push({ network: n, error: `Unknown network "${n}" (use bluesky or linkedin)` });
+      continue;
+    }
+    let network = n;
+    if (dryRun) {
+      out.push({ network, url: `https://${network}.example/dry-run` });
+      continue;
+    }
+    try {
+      let url = network === "bluesky" ? await postBluesky(posts, env) : await postLinkedIn(posts, env);
+      out.push({ network, url });
+    } catch (err) {
+      out.push({ network, error: err instanceof Error ? err.message : String(err) });
+    }
+  }
+  return out;
+}
+
+// src/queue.ts
 function loadQueue(path) {
   if (!existsSync(path)) return { posts: [] };
   let posts = (import_yaml.default.parse(readFileSync(path, "utf8"))?.posts ?? []).map((p) => ({ ...p, status: p.status ?? "pending" }));
@@ -16940,7 +17057,7 @@ function addToQueue(path, item) {
   let q = loadQueue(path), id = item.id ?? randomUUID().slice(0, 8);
   if (q.posts.some((p) => p.id === id)) throw new Error(`Queue already has an item with id "${id}"`);
   let entry = { id, at: item.at, text: item.text, thread: item.thread, status: "pending" };
-  return q.posts.push(entry), q.posts.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), saveQueue(path, q), entry;
+  return item.also?.length && (entry.also = item.also), q.posts.push(entry), q.posts.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), saveQueue(path, q), entry;
 }
 function dueItems(q, now = /* @__PURE__ */ new Date()) {
   return q.posts.filter((p) => p.status === "pending" && Date.parse(p.at) <= now.getTime());
@@ -16949,8 +17066,12 @@ async function runQueue(path, client, now = /* @__PURE__ */ new Date()) {
   let q = loadQueue(path), due = dueItems(q, now), posted = [], failed = [];
   for (let item of due)
     try {
-      let result;
-      item.thread ? result = await client.thread(splitThread(item.text, { maxLength: client.maxLength })) : result = [await client.post(item.text.trim())], item.status = "posted", item.posted_at = now.toISOString(), item.urls = result.map((r) => r.url), delete item.error, posted.push(item);
+      let result, posts = item.thread ? splitThread(item.text, { maxLength: client.maxLength }) : [item.text.trim()];
+      if (item.thread ? result = await client.thread(posts) : result = [await client.post(posts[0])], item.status = "posted", item.posted_at = now.toISOString(), item.urls = result.map((r) => r.url), delete item.error, item.also?.length) {
+        let extra = await crossPost(item.also, posts, client.dryRun), urls = Object.fromEntries(extra.filter((r) => r.url).map((r) => [r.network, r.url])), errs = Object.fromEntries(extra.filter((r) => r.error).map((r) => [r.network, r.error]));
+        Object.keys(urls).length && (item.also_urls = urls), Object.keys(errs).length && (item.also_errors = errs);
+      }
+      posted.push(item);
     } catch (err) {
       item.status = "failed", item.error = err instanceof Error ? err.message : String(err), failed.push(item);
     }
@@ -16988,7 +17109,7 @@ Usage:
   x-agent-kit thread <file|-> [--no-numbering]  Split a file into a thread and publish
   x-agent-kit preview <file|->              Show how text would be split (no posting)
   x-agent-kit count "<text>"                Weighted length check
-  x-agent-kit queue add "<text>" --at <ISO> [--thread] [--id x]
+  x-agent-kit queue add "<text>" --at <ISO> [--thread] [--id x] [--also bluesky,linkedin]
   x-agent-kit queue list
   x-agent-kit queue run                     Publish due items (used by the GitHub Action)
   x-agent-kit release --repo o/n --tag v1 --url <url> [--name N] [--notes-file f] [--template T] [--post]
@@ -17020,6 +17141,7 @@ async function main() {
       at: { type: "string" },
       thread: { type: "boolean" },
       id: { type: "string" },
+      also: { type: "string" },
       "no-numbering": { type: "boolean" },
       repo: { type: "string" },
       tag: { type: "string" },
@@ -17076,7 +17198,8 @@ ${p}
           text: rest.slice(1).join(" "),
           at: values.at,
           thread: values.thread,
-          id: values.id
+          id: values.id,
+          also: values.also ? values.also.split(",").map((s) => s.trim()).filter(Boolean) : void 0
         });
         console.log(`Queued "${item.id}" for ${item.at} in ${queuePath}`);
       } else if (sub === "list") {
@@ -17089,7 +17212,11 @@ ${p}
         q.posts.length || console.log("(queue is empty)");
       } else if (sub === "run") {
         let { posted, failed } = await runQueue(queuePath, client);
-        for (let p of posted) console.log(`${tag}\u2713 ${p.id} \u2192 ${p.urls?.join(", ")}`);
+        for (let p of posted) {
+          console.log(`${tag}\u2713 ${p.id} \u2192 ${p.urls?.join(", ")}`);
+          for (let [n, u] of Object.entries(p.also_urls ?? {})) console.log(`   \u21B3 ${n}: ${u}`);
+          for (let [n, e] of Object.entries(p.also_errors ?? {})) console.error(`   \u21B3 ${n} failed: ${e}`);
+        }
         for (let f of failed) console.error(`\u2717 ${f.id}: ${f.error}`);
         !posted.length && !failed.length && console.log("Nothing due."), setOutput("posted_count", String(posted.length)), failed.length && (process.exitCode = 1);
       } else

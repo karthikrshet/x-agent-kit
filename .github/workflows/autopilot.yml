@@ -1,0 +1,53 @@
+# x-agent-kit runs its own autopilot. Off until the repo variable X_AUTOPILOT is "on"
+# (Settings → Secrets and variables → Actions → Variables).
+# Daily X autopilot + weekly report. Copy to .github/workflows/autopilot.yml in YOUR repo,
+# run `pip install git+https://github.com/karthikrshet/x-agent-kit && x-autopilot init`
+# (or copy x-agent-kit.yml by hand), and add the secrets below.
+#
+# Posting itself is done by scheduled-posts.yml (copy that too): the autopilot fills
+# x-queue.yaml each morning, and the scheduler publishes each post at its time.
+name: X autopilot (dogfood)
+on:
+  schedule:
+    - cron: "30 1 * * *"   # daily at 01:30 UTC (07:00 IST): plan today's posts
+    - cron: "0 3 * * 1"    # Mondays 03:00 UTC: weekly report + learning
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "autopilot or report"
+        default: autopilot
+
+permissions:
+  contents: write        # commit x-queue.yaml and the state file
+  pull-requests: write   # review mode opens a PR with the drafts
+  issues: write          # weekly report issue
+
+concurrency:
+  group: x-queue
+  cancel-in-progress: false
+
+jobs:
+  autopilot:
+    if: vars.X_AUTOPILOT == 'on' && github.event.schedule != '0 3 * * 1' && (github.event_name != 'workflow_dispatch' || inputs.task != 'report')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the autopilot reads recent commits
+      - uses: ./
+        with:
+          mode: autopilot
+          llm-api-key: ${{ secrets.LLM_API_KEY }}   # optional: Anthropic/OpenAI/Kimi… key, else templates
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  report:
+    if: vars.X_AUTOPILOT == 'on' && (github.event.schedule == '0 3 * * 1' || (github.event_name == 'workflow_dispatch' && inputs.task == 'report'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          mode: report
+          x-bearer-token: ${{ secrets.X_BEARER_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          open-issue: "true"

@@ -39,7 +39,7 @@ await wait(1);
 send({ method: "notifications/initialized" });
 send({ id: 2, method: "tools/list" });
 const tools = (await wait(2)).result.tools;
-assert.equal(tools.length, 12);
+assert.equal(tools.length, 13);
 send({ id: 3, method: "tools/call", params: { name: "x_post_thread", arguments: { posts: ["one", "two"] } } });
 const posted = JSON.parse((await wait(3)).result.content[0].text);
 assert.equal(posted.length, 2);

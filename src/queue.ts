@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import YAML from "yaml";
 import type { XClient, PostedTweet } from "./client.js";
 import { splitThread } from "./text.js";
+import { crossPost } from "./networks.js";
 
 /**
  * A git-friendly post queue stored as YAML. Commit it to your repo and let
@@ -27,6 +28,12 @@ export interface QueueItem {
   posted_at?: string;
   urls?: string[];
   error?: string;
+  /** Also post to these networks after X: bluesky, linkedin. */
+  also?: string[];
+  also_urls?: Record<string, string>;
+  also_errors?: Record<string, string>;
+  /** Where the autopilot got the material (release, inbox, linkedin…). */
+  source?: string;
 }
 
 export interface QueueFile {
@@ -50,13 +57,14 @@ export function saveQueue(path: string, q: QueueFile): void {
 
 export function addToQueue(
   path: string,
-  item: { text: string; at: string; thread?: boolean; id?: string },
+  item: { text: string; at: string; thread?: boolean; id?: string; also?: string[] },
 ): QueueItem {
   if (Number.isNaN(Date.parse(item.at))) throw new Error(`Invalid date: ${item.at}`);
   const q = loadQueue(path);
   const id = item.id ?? randomUUID().slice(0, 8);
   if (q.posts.some((p) => p.id === id)) throw new Error(`Queue already has an item with id "${id}"`);
   const entry: QueueItem = { id, at: item.at, text: item.text, thread: item.thread, status: "pending" };
+  if (item.also?.length) entry.also = item.also;
   q.posts.push(entry);
   q.posts.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   saveQueue(path, q);
@@ -81,15 +89,24 @@ export async function runQueue(
   for (const item of due) {
     try {
       let result: PostedTweet[];
+      const posts = item.thread ? splitThread(item.text, { maxLength: client.maxLength }) : [item.text.trim()];
       if (item.thread) {
-        result = await client.thread(splitThread(item.text, { maxLength: client.maxLength }));
+        result = await client.thread(posts);
       } else {
-        result = [await client.post(item.text.trim())];
+        result = [await client.post(posts[0])];
       }
       item.status = "posted";
       item.posted_at = now.toISOString();
       item.urls = result.map((r) => r.url);
       delete item.error;
+      if (item.also?.length) {
+        // X succeeded; extra networks are best-effort and recorded per network.
+        const extra = await crossPost(item.also, posts, client.dryRun);
+        const urls = Object.fromEntries(extra.filter((r) => r.url).map((r) => [r.network, r.url!]));
+        const errs = Object.fromEntries(extra.filter((r) => r.error).map((r) => [r.network, r.error!]));
+        if (Object.keys(urls).length) item.also_urls = urls;
+        if (Object.keys(errs).length) item.also_errors = errs;
+      }
       posted.push(item);
     } catch (err) {
       item.status = "failed";

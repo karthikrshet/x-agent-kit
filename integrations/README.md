@@ -4,7 +4,7 @@ x-agent-kit works with any AI tool, through three layers:
 
 1. **MCP server** (`server/x-agent-kit-mcp.mjs`): the universal standard, supported natively by most AI apps and coding agents.
 2. **Function-calling schemas** (`tools.openai.json`, `tools.anthropic.json`) plus **`llm_bridge.py`**: for any model API with tool calling.
-3. **Skills / agents / AGENTS.md**: the know-how (prompts and workflows) any agent can read.
+3. **Growth know-how for any model:** 7 MCP prompts (`x_viral_post`, `x_thread`, `x_premium_long_post`, `x_rewrite`, `x_repurpose_linkedin`, `x_reply`, `x_system_prompt`), the skills as MCP resources, and [`prompts/x-growth-system-prompt.md`](../prompts/x-growth-system-prompt.md) for chat apps without MCP (ChatGPT, Gemini Gems, Kimi web). Set `X_ACCOUNT_TIER=premium` for 25,000-character posts.
 
 | Tool / model | How | Guide |
 |---|---|---|

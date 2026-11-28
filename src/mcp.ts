@@ -2,10 +2,15 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { XClient, configFromEnv } from "./client.js";
+import { XClient, ThreadError, configFromEnv } from "./client.js";
 import { splitThread, weightedLength } from "./text.js";
 import { addToQueue, loadQueue } from "./queue.js";
 import { formatReleasePost } from "./release.js";
+import { formatPost } from "./format.js";
+import { PLAYBOOK, PROMPTS, renderPrompt } from "./playbook.js";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 // Validate without zod's JIT, which builds functions at runtime (safer, CSP-friendly).
 z.config({ jitless: true });
@@ -13,7 +18,7 @@ z.config({ jitless: true });
 const client = new XClient(configFromEnv());
 const QUEUE = process.env.X_QUEUE_FILE ?? "x-queue.yaml";
 
-const server = new McpServer({ name: "x-agent-kit", version: "0.1.0" });
+const server = new McpServer({ name: "x-agent-kit", version: "0.3.0" });
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 const ok = (data: unknown): ToolResult => ({
@@ -29,11 +34,68 @@ const safe =
     try {
       return ok(await fn(args));
     } catch (e) {
+      if (e instanceof ThreadError) {
+        // Keep what was posted visible, and hand back the rest to paste by hand.
+        return { content: [{ type: "text", text: JSON.stringify({ error: e.message, posted: e.posted, paste_manually: e.remaining }, null, 2) }], isError: true };
+      }
       return fail(e);
     }
   };
 
 const dryNote = client.dryRun ? " (DRY RUN: nothing is actually posted)" : "";
+
+server.registerTool(
+  "x_format_post",
+  {
+    description:
+      "Shape text into a ready-to-post X format for the account tier (basic: 280 per post, threads; premium: long posts up to 25,000) and check it against what X's ranking rewards (hook, question, link placement, hashtags, bait, skimmability). Does not post.",
+    inputSchema: {
+      text: z.string(),
+      tier: z.enum(["basic", "premium"]).optional().describe("Defaults to X_ACCOUNT_TIER (basic)"),
+      format: z.enum(["auto", "single", "thread", "long"]).optional(),
+    },
+  },
+  safe(({ text, tier, format }: { text: string; tier?: "basic" | "premium"; format?: "auto" | "single" | "thread" | "long" }) =>
+    formatPost(text, tier ?? client.tier, format ?? "auto"),
+  ),
+);
+
+// Prompts: the growth playbook for ANY model in ANY MCP client (Cursor, Kimi, Gemini CLI, Copilot, Claude…).
+for (const def of PROMPTS) {
+  const argsSchema = Object.fromEntries(
+    Object.entries(def.args).map(([k, v]) => [k, v.required ? z.string().describe(v.description) : z.string().optional().describe(v.description)]),
+  );
+  server.registerPrompt(def.name, { title: def.title, description: def.description, argsSchema }, (args: Record<string, string | undefined>) => ({
+    messages: [{ role: "user" as const, content: { type: "text" as const, text: renderPrompt(def, args) } }],
+  }));
+}
+server.registerPrompt(
+  "x_system_prompt",
+  { title: "X growth system prompt", description: "The full playbook as a system prompt for any model: hooks, algorithm signals, basic vs Premium formats, post package output." },
+  () => ({ messages: [{ role: "user" as const, content: { type: "text" as const, text: PLAYBOOK } }] }),
+);
+
+// Resources: the playbook and every skill, readable by any MCP client.
+server.registerResource(
+  "playbook",
+  "x-agent-kit://playbook",
+  { title: "X growth playbook", description: "How to write posts X's ranking rewards, for basic and Premium accounts", mimeType: "text/markdown" },
+  async (uri: URL) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: PLAYBOOK }] }),
+);
+const skillsDir = fileURLToPath(new URL("../skills", import.meta.url));
+if (existsSync(skillsDir)) {
+  for (const name of readdirSync(skillsDir)) {
+    const file = join(skillsDir, name, "SKILL.md");
+    if (!existsSync(file)) continue;
+    const desc = /description:\s*(.+)/.exec(readFileSync(file, "utf8"))?.[1]?.trim() ?? name;
+    server.registerResource(
+      `skill-${name}`,
+      `x-agent-kit://skills/${name}`,
+      { title: name, description: desc, mimeType: "text/markdown" },
+      async (uri: URL) => ({ contents: [{ uri: uri.href, mimeType: "text/markdown", text: readFileSync(file, "utf8") }] }),
+    );
+  }
+}
 
 server.registerTool(
   "x_whoami",
@@ -44,12 +106,12 @@ server.registerTool(
 server.registerTool(
   "x_count",
   {
-    description: "Count a draft's weighted length the way X does (URLs=23, emoji=2). Use before posting.",
+    description: "Count a draft's weighted length the way X does (URLs=23, emoji=2) against the account tier's limit (basic 280, premium 25,000).",
     inputSchema: { text: z.string() },
   },
   safe(({ text }: { text: string }) => {
     const len = weightedLength(text);
-    return { weightedLength: len, max: client.maxLength, fits: len <= client.maxLength };
+    return { weightedLength: len, max: client.maxLength, tier: client.tier, fits: len <= client.maxLength };
   }),
 );
 
@@ -69,7 +131,9 @@ server.registerTool(
 server.registerTool(
   "x_post",
   {
-    description: "Publish a single post to X. Only call after the user approved the exact text." + dryNote,
+    description:
+      "Publish a single post to X. Only call after the user approved the exact text. Note: X only allows API replies (reply_to) to posts whose author mentioned or quoted you; for anyone else, give the user a draft to paste." +
+      dryNote,
     inputSchema: {
       text: z.string(),
       reply_to: z.string().optional().describe("Post ID to reply to"),
@@ -144,10 +208,11 @@ server.registerTool(
       at: z.string().describe("ISO 8601 time with offset, e.g. 2026-12-01T09:30:00+05:30"),
       thread: z.boolean().optional(),
       id: z.string().optional(),
+      also: z.array(z.enum(["bluesky", "linkedin"])).optional().describe("Also cross-post to these networks"),
     },
   },
-  safe(({ text, at, thread, id }: { text: string; at: string; thread?: boolean; id?: string }) =>
-    addToQueue(QUEUE, { text, at, thread, id }),
+  safe(({ text, at, thread, id, also }: { text: string; at: string; thread?: boolean; id?: string; also?: string[] }) =>
+    addToQueue(QUEUE, { text, at, thread, id, also }),
   ),
 );
 
@@ -176,4 +241,4 @@ server.registerTool(
 );
 
 await server.connect(new StdioServerTransport());
-console.error(`x-agent-kit MCP server running${client.dryRun ? " in DRY RUN mode" : ""}`);
+console.error(`x-agent-kit MCP server running (${client.tier} tier)${client.dryRun ? " in DRY RUN mode" : ""}`);

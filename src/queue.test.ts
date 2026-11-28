@@ -48,3 +48,33 @@ describe("queue", () => {
     expect(res.failed[0].error).toMatch(/max 280/);
   });
 });
+
+describe("queue cross-posting", () => {
+  it("records extra network results without affecting the X post", async () => {
+    const file = join(mkdtempSync(join(tmpdir(), "xq-")), "q.yaml");
+    addToQueue(file, { id: "x", text: "hello all", at: "2020-01-01T00:00:00Z", also: ["bluesky", "linkedin"] });
+    const res = await runQueue(file, new XClient({ dryRun: true }));
+    expect(res.posted[0].also_urls).toEqual({ bluesky: "https://bluesky.example/dry-run", linkedin: "https://linkedin.example/dry-run" });
+  });
+});
+
+describe("thread fallback", () => {
+  it("reports posted and remaining posts when X refuses partway", async () => {
+    const { ThreadError } = await import("./client.js");
+    const c = new XClient({ dryRun: true });
+    let n = 0;
+    (c as any).post = async (t: string) => {
+      if (++n === 2) throw new Error("403 reply not allowed");
+      return { id: "1", text: t, url: "https://x.com/me/status/1" };
+    };
+    await expect(c.thread(["a", "b", "c"])).rejects.toBeInstanceOf(ThreadError);
+    n = 0;
+    try {
+      await c.thread(["a", "b", "c"]);
+    } catch (e: any) {
+      expect(e.posted).toHaveLength(1);
+      expect(e.remaining).toEqual(["b", "c"]);
+      expect(e.message).toMatch(/Paste the remaining 2/);
+    }
+  });
+});

@@ -23,4 +23,4 @@ __all__ = [
     "validate_queue",
     "validate_queue_file",
 ]
-__version__ = "0.2.0"
+__version__ = "0.3.0"

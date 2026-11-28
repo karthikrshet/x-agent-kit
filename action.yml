@@ -1,5 +1,5 @@
 name: "X Agent Kit"
-description: "Post to X (Twitter) from GitHub: announce releases automatically or publish a scheduled post queue."
+description: "Grow your project on X: daily autopilot, release announcements, scheduled posts, Bluesky/LinkedIn cross-posting and weekly reports."
 author: "karthikrshet"
 branding:
   icon: "send"
@@ -7,7 +7,7 @@ branding:
 
 inputs:
   mode:
-    description: "release | queue | post | validate"
+    description: "autopilot | queue | release | post | validate | report"
     required: true
     default: "release"
   text:
@@ -29,6 +29,35 @@ inputs:
     description: "validate mode: treat warnings as errors"
     required: false
     default: "false"
+  config-file:
+    description: "autopilot/report: path to x-agent-kit.yml"
+    required: false
+    default: "x-agent-kit.yml"
+  llm-api-key:
+    description: "autopilot: API key for the LLM in x-agent-kit.yml (Anthropic, OpenAI, Kimi…). Without it, templates are used"
+    required: false
+  github-token:
+    description: "autopilot/report: token to read releases and PRs, commit the queue, and open review PRs or report issues"
+    required: false
+  open-issue:
+    description: "report: also open a GitHub issue with the weekly report"
+    required: false
+    default: "false"
+  x-bearer-token:
+    description: "report: X API bearer token to read post metrics"
+    required: false
+  bluesky-handle:
+    description: "queue: Bluesky handle for cross-posting"
+    required: false
+  bluesky-app-password:
+    description: "queue: Bluesky app password"
+    required: false
+  linkedin-access-token:
+    description: "queue: LinkedIn token with w_member_social"
+    required: false
+  linkedin-author-urn:
+    description: "queue: LinkedIn author URN, e.g. urn:li:person:abc123"
+    required: false
   x-api-key:
     description: "X API key (consumer key). Not needed for validate mode"
     required: false
@@ -57,14 +86,69 @@ runs:
   using: "composite"
   steps:
     - uses: actions/setup-node@v7
-      if: inputs.mode != 'validate'
+      if: contains(fromJSON('["queue","release","post"]'), inputs.mode)
       with:
         node-version: "20"
 
     - uses: actions/setup-python@v7
-      if: inputs.mode == 'validate'
+      if: contains(fromJSON('["validate","autopilot","report"]'), inputs.mode)
       with:
         python-version: "3.12"
+
+    - name: Autopilot / report
+      id: ap
+      if: inputs.mode == 'autopilot' || inputs.mode == 'report'
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        CONFIG: ${{ inputs.config-file }}
+        ACTION_PATH: ${{ github.action_path }}
+        X_AGENT_API_KEY: ${{ inputs.llm-api-key }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        X_BEARER_TOKEN: ${{ inputs.x-bearer-token }}
+      run: |
+        set -euo pipefail
+        pip install --quiet "$ACTION_PATH[agent]"
+        if [ "$MODE" = "autopilot" ]; then
+          x-autopilot run --config "$CONFIG"
+        else
+          x-report --config "$CONFIG" | tee "$RUNNER_TEMP/x-report.md"
+        fi
+
+    - name: Save autopilot results
+      if: inputs.mode == 'autopilot' || inputs.mode == 'report'
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        AP_MODE: ${{ steps.ap.outputs.mode }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        OPEN_ISSUE: ${{ inputs.open-issue }}
+        CONFIG: ${{ inputs.config-file }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        # Commit only the files the autopilot owns.
+        files=$(python3 "$ACTION_PATH/scripts/autopilot_paths.py" "$CONFIG")
+        git config user.name "x-agent-kit[bot]"
+        git config user.email "x-agent-kit@users.noreply.github.com"
+        if [ "$MODE" = "report" ] && [ "$OPEN_ISSUE" = "true" ] && [ -n "$GH_TOKEN" ]; then
+          gh issue create --title "📊 X report: week of $(date -u +%Y-%m-%d)" --body-file "$RUNNER_TEMP/x-report.md" || echo "::warning::Could not open the report issue"
+        fi
+        git add -- $files 2>/dev/null || true
+        if git diff --cached --quiet; then echo "Nothing to save."; exit 0; fi
+        if [ "$MODE" = "autopilot" ] && [ "$AP_MODE" = "review" ]; then
+          branch="x-autopilot/$(date -u +%Y-%m-%d-%H%M)"
+          git switch -c "$branch"
+          git commit -m "chore(x): autopilot drafts for review"
+          git push -u origin "$branch"
+          gh pr create --title "🤖 X autopilot: posts for $(date -u +%Y-%m-%d)" \
+            --body "The autopilot drafted these posts from this repo's activity. **Merge to schedule them**, edit the text in x-queue.yaml first if you like, or close to skip. Full preview in the workflow run summary." \
+            || echo "::warning::Pushed $branch but could not open a PR (needs pull-requests: write)"
+        else
+          if [ "$MODE" = "report" ]; then msg="chore(x): update autopilot weights from weekly report"; else msg="chore(x): schedule autopilot posts"; fi
+          git commit -m "$msg [skip ci]"
+          git push
+        fi
 
     - name: Validate queue
       if: inputs.mode == 'validate'
@@ -82,7 +166,7 @@ runs:
 
     - name: Run
       id: run
-      if: inputs.mode != 'validate'
+      if: contains(fromJSON('["queue","release","post"]'), inputs.mode)
       shell: bash
       env:
         # Everything user-controlled goes through env vars, never inline
@@ -92,6 +176,10 @@ runs:
         X_ACCESS_TOKEN: ${{ inputs.x-access-token }}
         X_ACCESS_SECRET: ${{ inputs.x-access-secret }}
         X_DRY_RUN: ${{ inputs.dry-run }}
+        BLUESKY_HANDLE: ${{ inputs.bluesky-handle }}
+        BLUESKY_APP_PASSWORD: ${{ inputs.bluesky-app-password }}
+        LINKEDIN_ACCESS_TOKEN: ${{ inputs.linkedin-access-token }}
+        LINKEDIN_AUTHOR_URN: ${{ inputs.linkedin-author-urn }}
         MODE: ${{ inputs.mode }}
         INPUT_TEXT: ${{ inputs.text }}
         TEMPLATE: ${{ inputs.template }}
@@ -122,6 +210,6 @@ runs:
             node "$KIT" post "$INPUT_TEXT"
             ;;
           *)
-            echo "::error::Unknown mode '$MODE' (use release | queue | post)"; exit 1
+            echo "::error::Unknown mode '$MODE' (use autopilot | queue | release | post | validate | report)"; exit 1
             ;;
         esac

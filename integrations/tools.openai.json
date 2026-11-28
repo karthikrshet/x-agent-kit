@@ -2,6 +2,41 @@
   {
     "type": "function",
     "function": {
+      "name": "x_format_post",
+      "description": "Shape text into a ready-to-post X format for the account tier (basic: 280 per post, threads; premium: long posts up to 25,000) and check it against what X's ranking rewards (hook, question, link placement, hashtags, bait, skimmability). Does not post.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "tier": {
+            "description": "Defaults to X_ACCOUNT_TIER (basic)",
+            "type": "string",
+            "enum": [
+              "basic",
+              "premium"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "single",
+              "thread",
+              "long"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
       "name": "x_whoami",
       "description": "Return the authenticated X account.",
       "parameters": {
@@ -14,7 +49,7 @@
     "type": "function",
     "function": {
       "name": "x_count",
-      "description": "Count a draft's weighted length the way X does (URLs=23, emoji=2). Use before posting.",
+      "description": "Count a draft's weighted length the way X does (URLs=23, emoji=2) against the account tier's limit (basic 280, premium 25,000).",
       "parameters": {
         "type": "object",
         "properties": {
@@ -53,7 +88,7 @@
     "type": "function",
     "function": {
       "name": "x_post",
-      "description": "Publish a single post to X. Only call after the user approved the exact text.",
+      "description": "Publish a single post to X. Only call after the user approved the exact text. Note: X only allows API replies (reply_to) to posts whose author mentioned or quoted you; for anyone else, give the user a draft to paste.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -203,6 +238,17 @@
           },
           "id": {
             "type": "string"
+          },
+          "also": {
+            "description": "Also cross-post to these networks",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "bluesky",
+                "linkedin"
+              ]
+            }
           }
         },
         "required": [

@@ -1,10 +1,26 @@
 import { TwitterApi, type TweetV2PostTweetResult } from "twitter-api-v2";
 import { isValidPost, weightedLength } from "./text.js";
+import { LIMITS, tierFromEnv, type Tier } from "./playbook.js";
 
 export interface PostedTweet {
   id: string;
   text: string;
   url: string;
+}
+
+/** A thread stopped partway: `posted` went out; paste `remaining` as replies to the last one. */
+export class ThreadError extends Error {
+  constructor(
+    readonly posted: PostedTweet[],
+    readonly remaining: string[],
+    reason: string,
+  ) {
+    super(
+      `Thread stopped after ${posted.length}/${posted.length + remaining.length} posts: ${reason}. ` +
+        (posted.length ? `Paste the remaining ${remaining.length} post(s) as replies to ${posted[posted.length - 1].url}.` : ""),
+    );
+    this.name = "ThreadError";
+  }
 }
 
 export interface XClientConfig {
@@ -15,6 +31,8 @@ export interface XClientConfig {
   bearerToken?: string;
   dryRun?: boolean;
   maxLength?: number;
+  /** basic: 280 per post · premium: up to 25,000 per post. */
+  tier?: Tier;
 }
 
 export function configFromEnv(env = process.env): XClientConfig {
@@ -25,7 +43,9 @@ export function configFromEnv(env = process.env): XClientConfig {
     accessSecret: env.X_ACCESS_SECRET,
     bearerToken: env.X_BEARER_TOKEN,
     dryRun: ["1", "true", "yes"].includes((env.X_DRY_RUN ?? "").toLowerCase()),
-    maxLength: env.X_MAX_LENGTH ? Number(env.X_MAX_LENGTH) : 280,
+    tier: tierFromEnv(env),
+    // X_MAX_LENGTH overrides the tier's limit (e.g. for testing).
+    maxLength: env.X_MAX_LENGTH ? Number(env.X_MAX_LENGTH) : LIMITS[tierFromEnv(env)],
   };
 }
 
@@ -41,11 +61,13 @@ export class XClient {
   private username?: string;
   readonly dryRun: boolean;
   readonly maxLength: number;
+  readonly tier: Tier;
   private fakeId = 1_000_000;
 
   constructor(private cfg: XClientConfig) {
     this.dryRun = !!cfg.dryRun;
-    this.maxLength = cfg.maxLength ?? 280;
+    this.tier = cfg.tier ?? "basic";
+    this.maxLength = cfg.maxLength ?? LIMITS[this.tier];
     if (cfg.appKey && cfg.appSecret && cfg.accessToken && cfg.accessSecret) {
       this.rw = new TwitterApi({
         appKey: cfg.appKey,
@@ -106,19 +128,21 @@ export class XClient {
     return { id: res.data.id, text: res.data.text, url: await this.urlFor(res.data.id) };
   }
 
-  /** Post a list of texts as a reply chain. Stops on first failure and reports what was posted. */
+  /**
+   * Post a list of texts as a reply chain. If X refuses a post partway (e.g. API reply limits),
+   * it throws a ThreadError that lists what was posted and the remaining posts to paste by hand.
+   */
   async thread(texts: string[], opts: { replyTo?: string } = {}): Promise<PostedTweet[]> {
     texts.forEach((t) => this.assertLength(t));
     const posted: PostedTweet[] = [];
     let parent = opts.replyTo;
-    for (const t of texts) {
+    for (const [i, t] of texts.entries()) {
       try {
         const p = await this.post(t, { replyTo: parent });
         posted.push(p);
         parent = p.id;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        throw new Error(`Thread failed after ${posted.length}/${texts.length} posts: ${msg}`);
+        throw new ThreadError(posted, texts.slice(i), err instanceof Error ? err.message : String(err));
       }
     }
     return posted;
