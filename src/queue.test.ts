@@ -48,3 +48,12 @@ describe("queue", () => {
     expect(res.failed[0].error).toMatch(/max 280/);
   });
 });
+
+describe("queue cross-posting", () => {
+  it("records extra network results without affecting the X post", async () => {
+    const file = join(mkdtempSync(join(tmpdir(), "xq-")), "q.yaml");
+    addToQueue(file, { id: "x", text: "hello all", at: "2020-01-01T00:00:00Z", also: ["bluesky", "linkedin"] });
+    const res = await runQueue(file, new XClient({ dryRun: true }));
+    expect(res.posted[0].also_urls).toEqual({ bluesky: "https://bluesky.example/dry-run", linkedin: "https://linkedin.example/dry-run" });
+  });
+});
