@@ -156,6 +156,29 @@ export const PROMPTS: PromptDef[] = [
       `${tierLine(a.tier)}\nRepurpose for X. Keep the insight, drop the corporate tone, LinkedIn-style line-per-sentence formatting and "Agree?" endings.\n\n<linkedin>\n${a.linkedin_post}\n</linkedin>`,
   },
   {
+    name: "x_quote",
+    title: "Draft a quote post",
+    description: "A quote post that adds your own insight to someone else's post (posted from the app if your API access can't quote).",
+    args: {
+      post: { description: "The post you're quoting", required: true },
+      angle: { description: "Your take: agree and extend, a counterpoint, a data point, a how-to" },
+      tier: { description: "basic or premium" },
+    },
+    task: (a) =>
+      `${tierLine(a.tier)}\nWrite 3 quote-post options (angle: ${a.angle ?? "add a specific insight or example"}). Each must add something the original doesn't: a number, an example, a counterpoint, a how-to. No "This 👆", no "So true". Credit the idea, never mock the author.\n\n<quoted_post>\n${a.post}\n</quoted_post>`,
+  },
+  {
+    name: "x_dm_cta",
+    title: "Write a DM call-to-action",
+    description: "A closing line that invites interested readers to DM you, plus reply drafts for the DMs that come in (never sent automatically).",
+    args: {
+      offer: { description: "What people get by messaging you: a guide, a demo, help with X", required: true },
+      post: { description: "The post the CTA closes (optional)" },
+    },
+    task: (a) =>
+      `Write: (1) 3 closing lines that invite readers to DM a specific keyword for ${a.offer} (low-pressure, one line each, no fake scarcity); (2) a short, friendly reply template for when someone DMs the keyword; (3) a follow-up for 3 days later if they asked a question. Never suggest automated or unsolicited DMs: these are drafts for the author to send by hand.${a.post ? `\n\n<post>\n${a.post}\n</post>` : ""}`,
+  },
+  {
     name: "x_reply",
     title: "Draft a reply",
     description: "A short, specific reply that keeps a conversation going (for posts that mention you).",
