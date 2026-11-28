@@ -10,6 +10,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - **Cross-posting** to Bluesky and LinkedIn via `also:` on queue items, MCP `x_queue_add` and CLI `--also`
 - `/autopilot` slash command, `docs/autopilot.md`, `examples/workflows/autopilot.yml`; this repo dogfoods the autopilot (off until `X_AUTOPILOT=on`)
 - The scheduled-posts workflow runs every 15 minutes for on-time posting
+- **Basic and Premium tiers** everywhere (`X_ACCOUNT_TIER`, `--tier`, autopilot `tier:`): 280-character posts and threads, or long posts up to 25,000 characters with a fold-aware hook check
+- **Growth know-how for any model:** 7 MCP prompts (`x_viral_post`, `x_thread`, `x_premium_long_post`, `x_rewrite`, `x_repurpose_linkedin`, `x_reply`, `x_system_prompt`), skills served as MCP resources, `prompts/x-growth-system-prompt.md` for chat apps, and the bridge sends the playbook to every model
+- `x_format_post` MCP tool: tier-aware formatting plus ranking checks (hook, question, link placement, hashtags, bait, Unicode bold, skimmability)
+- Skills `x-post-formatter` and `x-premium-longform`, agents `x-post-architect` and `x-ab-tester`, and the `/post` command
 
 ### Changed
 - Dependencies: TypeScript 7, Vitest 5, zod 4, @types/node 26, actions/checkout v7, actions/setup-node v7, anthropic ≥2.14, openai ≥3.59, PyYAML ≥6.0.4, setuptools ≥84.2.1 (build)
