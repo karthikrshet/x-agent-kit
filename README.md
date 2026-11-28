@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="x-agent-kit: your AI growth team for X, built for open source" width="100%"/>
+<img src="assets/banner-light.png" alt="x-agent-kit: the AI growth team for X. Hooked, validated posts from your repo, from any model." width="100%"/>
 
 <h1>x-agent-kit</h1>
 
