@@ -4,6 +4,8 @@
 
 <h1>x-agent-kit</h1>
 
+<p><b>X agents · X automation · Twitter automation · AI social media manager · MCP server for X</b></p>
+
 <p><b>The open-source AI growth team for X (Twitter).</b><br/>
 It turns your commits, releases, notes and LinkedIn posts into hooked, validated posts for basic and Premium accounts, and publishes them every day, from any AI model.</p>
 
@@ -17,9 +19,9 @@ It turns your commits, releases, notes and LinkedIn posts into hooked, validated
 </p>
 
 <p>
-<img src="https://img.shields.io/badge/MCP-13%20tools%20%C2%B7%207%20prompts-6f42c1" alt="MCP: 13 tools, 7 prompts"/>
-<img src="https://img.shields.io/badge/skills-11-0a7cff" alt="11 skills"/>
-<img src="https://img.shields.io/badge/agents-7-ff6b00" alt="7 agents"/>
+<img src="https://img.shields.io/badge/MCP-13%20tools%20%C2%B7%209%20prompts-6f42c1" alt="MCP: 13 tools, 9 prompts"/>
+<img src="https://img.shields.io/badge/skills-13-0a7cff" alt="13 skills"/>
+<img src="https://img.shields.io/badge/agents-8-ff6b00" alt="8 agents"/>
 <img src="https://img.shields.io/badge/Node-%E2%89%A518-339933?logo=nodedotjs&logoColor=white" alt="Node 18+"/>
 <img src="https://img.shields.io/badge/Python-%E2%89%A53.10-3776ab?logo=python&logoColor=white" alt="Python 3.10+"/>
 <img src="https://img.shields.io/badge/GitHub%20Actions-ready-2088ff?logo=githubactions&logoColor=white" alt="GitHub Actions ready"/>
@@ -43,6 +45,7 @@ It turns your commits, releases, notes and LinkedIn posts into hooked, validated
 <a href="#basic-and-premium-posts"><b>Basic &amp; Premium</b></a> ·
 <a href="#works-with-every-ai"><b>Integrations</b></a> ·
 <a href="#whats-inside"><b>Features</b></a> ·
+<a href="#research-costs-and-no-api-mode"><b>Research</b></a> ·
 <a href="#faq"><b>FAQ</b></a>
 </p>
 
@@ -117,7 +120,7 @@ Pick a path. Each takes about two minutes.
 /plugin install x-agent-kit@x-agent-kit
 ```
 
-You get 11 skills, 7 agents, 6 slash commands and the MCP server. Claude Code asks for your X keys and stores them in your keychain. Dry run is on by default.
+You get 13 skills, 8 agents, 6 slash commands and the MCP server. Claude Code asks for your X keys and stores them in your keychain. Dry run is on by default.
 
 ```
 /x-agent-kit:post "we shipped dark mode"    # finished posts for basic + Premium
@@ -152,7 +155,7 @@ git clone https://github.com/karthikrshet/x-agent-kit
 }
 ```
 
-No `npm install`: the server is one self-contained file. Your client now has 13 tools and 7 growth prompts. Per-tool guides: [integrations/](integrations/).
+No `npm install`: the server is one self-contained file. Your client now has 13 tools and 9 growth prompts. Per-tool guides: [integrations/](integrations/).
 </details>
 
 <details>
@@ -299,7 +302,7 @@ WHY IT WORKS: concrete number in the hook; question at the end earns replies; li
 
 Three layers make x-agent-kit universal:
 
-1. **MCP server:** 13 tools, 7 growth prompts, and every skill as a readable resource, in any MCP client.
+1. **MCP server:** 13 tools, 9 growth prompts, and every skill as a readable resource, in any MCP client.
 2. **Function calling:** [`tools.openai.json`](integrations/tools.openai.json) / [`tools.anthropic.json`](integrations/tools.anthropic.json), plus a universal [bridge](integrations/llm_bridge.py) for any tool-calling model.
 3. **Plain prompts:** [`prompts/x-growth-system-prompt.md`](prompts/x-growth-system-prompt.md) for chat apps, and [`AGENTS.md`](AGENTS.md), which coding agents read automatically.
 
@@ -317,14 +320,14 @@ Three layers make x-agent-kit universal:
 | LangChain · LangGraph · LlamaIndex | MCP adapters | [langchain-llamaindex.md](integrations/langchain-llamaindex.md) |
 | ChatGPT · Gemini Gems · any chat app | System prompt | [prompts/](prompts/) |
 
-**MCP prompts available in every client:** `x_viral_post` · `x_thread` · `x_premium_long_post` · `x_rewrite` · `x_repurpose_linkedin` · `x_reply` · `x_system_prompt`
+**MCP prompts available in every client:** `x_viral_post` · `x_thread` · `x_premium_long_post` · `x_rewrite` · `x_repurpose_linkedin` · `x_quote` · `x_reply` · `x_dm_cta` · `x_system_prompt`
 
 ---
 
 ## What's inside
 
 <details open>
-<summary><b>11 skills: the know-how</b></summary>
+<summary><b>13 skills: the know-how</b></summary>
 
 | Skill | What it does |
 |:--|:--|
@@ -339,15 +342,18 @@ Three layers make x-agent-kit universal:
 | `x-reply-assistant` | Triages mentions, drafts replies for approval |
 | `x-analytics-review` | What worked, what didn't, three actions for next week |
 | `x-profile-optimizer` | A bio, pinned post and header that convert profile visits |
+| `x-niche-research` | Finds the hook patterns and formats that perform in your niche |
+| `x-dm-funnel` | A low-pressure DM call-to-action, plus reply drafts you send by hand |
 </details>
 
 <details open>
-<summary><b>7 agents: the team</b></summary>
+<summary><b>8 agents: the team</b></summary>
 
 | Agent | Role |
 |:--|:--|
 | `x-post-architect` | Any input → basic and Premium versions, checked and scored |
 | `x-growth-strategist` | Mines your repo for 10+ post angles and builds a two-week plan |
+| `x-researcher` | Studies what performs in your niche and turns it into three data-backed moves |
 | `x-thread-editor` | A ruthless edit: hook, specificity, validator, before/after score |
 | `x-ab-tester` | Four controlled variants, scored, with a fair test plan across days |
 | `x-community-manager` | Mentions → triage → reply drafts → GitHub issues from repeated feedback |
@@ -418,6 +424,68 @@ node server/x-agent-kit.mjs post "Hello from the terminal"
 node server/x-agent-kit.mjs queue add "Monday post" --at 2026-12-01T09:30:00+05:30 --also bluesky
 node server/x-agent-kit.mjs release --repo you/proj --tag v1.0.0 --url https://… --notes-file CHANGELOG.md
 ```
+</details>
+
+---
+
+## Research, costs and no-API mode
+
+<details open>
+<summary><b>Find what works in your niche</b></summary>
+
+```bash
+x-research --search '"mcp server" -is:retweet lang:en' --max 50   # with the X API
+x-research pasted-posts.txt                                        # without: paste posts + "likes: 120 replies: 14"
+```
+
+Every post is classified (hook pattern, format, length, link, question ending, number in the first line) and compared with the median, so you see which patterns run above average and what to try next. The `x-researcher` agent turns the result into a plan and post ideas.
+</details>
+
+<details>
+<summary><b>Know your X API bill before it arrives</b></summary>
+
+```bash
+x-autopilot cost
+#  60 posts without a link  $0.81
+#  6 posts with a link      $1.20   ← a link costs ~13x more via the API
+#  Total                    ~$2.58 / month at 2 posts a day
+```
+
+Prices come from X's pay-per-use pricing (dated and sourced in [docs/x-api-facts.md](docs/x-api-facts.md)), and you can override them in the config.
+</details>
+
+<details>
+<summary><b>No X API? Everything still works</b></summary>
+
+| Feature | With the API | Without it |
+|:--|:--|:--|
+| Research | `x-research --search` | paste posts into a file |
+| Posting | MCP tools, queue, autopilot `auto` | autopilot `review` mode or any model's post package. Paste it into X |
+| Metrics | `x-report` | type numbers from X Analytics into a CSV: `x-report --manual metrics.csv` |
+| Profile | n/a | `x-profile-optimizer` drafts. You apply them in the app |
+</details>
+
+<details>
+<summary><b>Stay on-brand: account profile and banned words</b></summary>
+
+```yaml
+# x-agent-kit.yml
+account:
+  niche: "open-source developer tools"
+  audience: "developers who build with AI"
+  goals: ["GitHub stars", "contributors"]
+  avoid: ["politics"]
+autopilot:
+  banned_words: ["guaranteed", "100x"]
+```
+
+Every writer (the autopilot, agents and prompts) uses the profile, and the validator blocks banned words (`--ban-file`, or `X_BANNED_WORDS` for the MCP server).
+</details>
+
+<details>
+<summary><b>Honest about X API limits</b></summary>
+
+Since February 2026, API replies are allowed only to posts whose author mentioned or quoted you. x-agent-kit replies to mentions and gives you drafts for everything else. If X stops a thread partway, you get the posted URLs and the remaining posts to paste by hand. Scheduling, bio edits and bold text aren't in the API, and x-agent-kit works around each. Details: [docs/x-api-facts.md](docs/x-api-facts.md).
 </details>
 
 ---
@@ -503,6 +571,16 @@ LinkedIn's API doesn't let apps read your posts, so the autopilot uses LinkedIn'
 </details>
 
 <details>
+<summary><b>What does the X API cost?</b></summary>
+X's API is pay-per-use: about $0.015 per post, and about $0.20 if the post contains a link (Nov 2026). Two posts a day costs roughly $2-3 a month. Run <code>x-autopilot cost</code> for your setup. Without an API key, use review mode and paste posts yourself.
+</details>
+
+<details>
+<summary><b>Is this the same as other projects called x-agent-kit?</b></summary>
+No. This is an independent, MIT-licensed project by Karthik Rajesh Shet, with its own code. Anything you see here, you can use, fork and build on.
+</details>
+
+<details>
 <summary><b>Will this get my account suspended?</b></summary>
 It's built to stay within X's automation rules: your own original posts, steady volume, no duplicates, no automated engagement. Following the rules is still your responsibility.
 </details>
@@ -514,16 +592,16 @@ It's built to stay within X's automation rules: your own original posts, steady 
 ```
 x-agent-kit/
 ├── .claude-plugin/        plugin.json + marketplace.json (Claude Code)
-├── skills/                11 Agent Skills (SKILL.md)
-├── agents/                7 subagents
+├── skills/                13 Agent Skills (SKILL.md)
+├── agents/                8 subagents
 ├── commands/              6 slash commands
 ├── prompts/               portable system prompt for any LLM
 ├── server/                bundled MCP server + CLI (zero install)
 ├── src/                   TypeScript: X client, playbook, formatter, queue, networks, MCP, CLI
-├── python/x_agent_kit/    validator, reach scorer, x-draft, autopilot, weekly report
+├── python/x_agent_kit/    validator, reach scorer, research, x-draft, autopilot, report, costs
 ├── integrations/          20+ tool guides, tool schemas, llm_bridge.py
 ├── examples/              drop-in workflows, queue, thread drafts
-├── docs/                  autopilot guide, video script
+├── docs/                  autopilot guide, X API facts, video script
 ├── x-agent-kit.yml        autopilot config (this repo dogfoods it)
 ├── action.yml             GitHub Action: autopilot · queue · release · post · validate · report
 └── AGENTS.md              instructions for any AI coding agent
@@ -538,6 +616,7 @@ x-agent-kit/
 - [x] Daily autopilot with weekly learning
 - [x] Bluesky and LinkedIn cross-posting
 - [x] Basic and Premium formatting, plus growth prompts for any MCP client and any LLM
+- [x] Niche research, no-API mode, account profile, brand-safety words, cost estimator
 - [ ] Image and video uploads
 - [ ] Polls
 - [ ] Mastodon and Threads adapters
