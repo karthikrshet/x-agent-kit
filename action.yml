@@ -61,7 +61,7 @@ runs:
       with:
         node-version: "20"
 
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       if: inputs.mode == 'validate'
       with:
         python-version: "3.12"
