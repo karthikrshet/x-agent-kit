@@ -1,0 +1,12 @@
+- id: x-queue-validate
+  name: Validate x-queue.yaml
+  description: Lint scheduled X posts (length, duplicates, timezones, spam signals)
+  entry: x-validate queue
+  language: python
+  files: (^|/)x-queue\.ya?ml$
+- id: x-thread-validate
+  name: Validate X thread drafts
+  description: Lint thread drafts in *.thread.md files
+  entry: x-validate thread
+  language: python
+  files: \.thread\.md$
