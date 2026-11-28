@@ -16818,6 +16818,12 @@ function splitWords(sentence, budget) {
   return current && out.push(current), out;
 }
 
+// src/playbook.ts
+var LIMITS = { basic: 280, premium: 25e3 };
+function tierFromEnv(env = process.env) {
+  return (env.X_ACCOUNT_TIER ?? "").toLowerCase() === "premium" ? "premium" : "basic";
+}
+
 // src/client.ts
 function configFromEnv(env = process.env) {
   return {
@@ -16827,13 +16833,15 @@ function configFromEnv(env = process.env) {
     accessSecret: env.X_ACCESS_SECRET,
     bearerToken: env.X_BEARER_TOKEN,
     dryRun: ["1", "true", "yes"].includes((env.X_DRY_RUN ?? "").toLowerCase()),
-    maxLength: env.X_MAX_LENGTH ? Number(env.X_MAX_LENGTH) : 280
+    tier: tierFromEnv(env),
+    // X_MAX_LENGTH overrides the tier's limit (e.g. for testing).
+    maxLength: env.X_MAX_LENGTH ? Number(env.X_MAX_LENGTH) : LIMITS[tierFromEnv(env)]
   };
 }
 var XClient = class {
   constructor(cfg) {
     this.cfg = cfg;
-    this.dryRun = !!cfg.dryRun, this.maxLength = cfg.maxLength ?? 280, cfg.appKey && cfg.appSecret && cfg.accessToken && cfg.accessSecret && (this.rw = new import_twitter_api_v2.TwitterApi({
+    this.dryRun = !!cfg.dryRun, this.tier = cfg.tier ?? "basic", this.maxLength = cfg.maxLength ?? LIMITS[this.tier], cfg.appKey && cfg.appSecret && cfg.accessToken && cfg.accessSecret && (this.rw = new import_twitter_api_v2.TwitterApi({
       appKey: cfg.appKey,
       appSecret: cfg.appSecret,
       accessToken: cfg.accessToken,
@@ -16846,6 +16854,7 @@ var XClient = class {
   username;
   dryRun;
   maxLength;
+  tier;
   fakeId = 1e6;
   writer() {
     if (!this.rw)
