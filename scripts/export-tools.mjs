@@ -21,11 +21,13 @@ const clean = (schema) => {
   return rest;
 };
 
+const desc = (t) => (t.description ?? "").replace(/ \(DRY RUN[^)]*\)/, "");
+
 const openai = tools.map((t) => ({
   type: "function",
-  function: { name: t.name, description: t.description, parameters: clean(t.inputSchema) },
+  function: { name: t.name, description: desc(t), parameters: clean(t.inputSchema) },
 }));
-const anthropic = tools.map((t) => ({ name: t.name, description: t.description, input_schema: clean(t.inputSchema) }));
+const anthropic = tools.map((t) => ({ name: t.name, description: desc(t), input_schema: clean(t.inputSchema) }));
 
 writeFileSync("integrations/tools.openai.json", JSON.stringify(openai, null, 2) + "\n");
 writeFileSync("integrations/tools.anthropic.json", JSON.stringify(anthropic, null, 2) + "\n");

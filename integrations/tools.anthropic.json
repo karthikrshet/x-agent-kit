@@ -1,7 +1,7 @@
 [
   {
     "name": "x_whoami",
-    "description": "Return the authenticated X account. (DRY RUN: nothing is actually posted)",
+    "description": "Return the authenticated X account.",
     "input_schema": {
       "type": "object",
       "properties": {}
@@ -44,7 +44,7 @@
   },
   {
     "name": "x_post",
-    "description": "Publish a single post to X. Only call after the user approved the exact text. (DRY RUN: nothing is actually posted)",
+    "description": "Publish a single post to X. Only call after the user approved the exact text.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -68,7 +68,7 @@
   },
   {
     "name": "x_post_thread",
-    "description": "Publish a thread. Pass either `posts` (already split) or `text` (auto-split). Only after user approval. (DRY RUN: nothing is actually posted)",
+    "description": "Publish a thread. Pass either `posts` (already split) or `text` (auto-split). Only after user approval.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -93,7 +93,7 @@
   },
   {
     "name": "x_delete",
-    "description": "Delete one of your posts by ID. (DRY RUN: nothing is actually posted)",
+    "description": "Delete one of your posts by ID.",
     "input_schema": {
       "type": "object",
       "properties": {
