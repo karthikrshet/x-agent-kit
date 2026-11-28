@@ -1,6 +1,6 @@
 {
   "name": "x-agent-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Open-source X (Twitter) growth toolkit for builders: MCP server, 9 skills, 5 agents, CLI, post queue, validator and GitHub Action. Works with Claude, Cursor, Copilot, Codex, Gemini, Kimi and any OpenAI-compatible model.",
   "type": "module",
   "license": "MIT",

@@ -44947,7 +44947,7 @@ function extractHighlights(md) {
 
 // src/mcp.ts
 external_exports.config({ jitless: !0 });
-var client = new XClient(configFromEnv()), QUEUE = process.env.X_QUEUE_FILE ?? "x-queue.yaml", server = new McpServer({ name: "x-agent-kit", version: "0.1.0" }), ok = (data) => ({
+var client = new XClient(configFromEnv()), QUEUE = process.env.X_QUEUE_FILE ?? "x-queue.yaml", server = new McpServer({ name: "x-agent-kit", version: "0.3.0" }), ok = (data) => ({
   content: [{ type: "text", text: typeof data == "string" ? data : JSON.stringify(data, null, 2) }]
 }), fail = (err) => ({
   content: [{ type: "text", text: `Error: ${err instanceof Error ? err.message : String(err)}` }],

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "x-agent-kit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Validate X (Twitter) posts, threads and git-based post queues, plus a Claude thread-drafting agent. Part of x-agent-kit."
 readme = "python/README.md"
 license = "MIT"
