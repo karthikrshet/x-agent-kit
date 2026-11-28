@@ -6,3 +6,8 @@ dist/
 *.log
 .DS_Store
 coverage/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
