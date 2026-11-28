@@ -1,0 +1,21 @@
+name: 🔌 Integration request
+description: Ask for (or contribute) a guide for another AI tool or model
+labels: [integration]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool / model
+      placeholder: "e.g. Aider, JetBrains AI, Qwen, Bedrock"
+    validations: { required: true }
+  - type: dropdown
+    id: support
+    attributes:
+      label: What does it support?
+      options: [MCP (stdio), MCP (HTTP only), OpenAI-compatible tool calling, Neither / not sure]
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to write the guide myself
