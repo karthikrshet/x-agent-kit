@@ -16,7 +16,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Quality Assurance",
 ]
-dependencies = ["twitter-text-parser>=3.0.0", "PyYAML>=6.0"]
+dependencies = ["twitter-text-parser>=3.0.0", "PyYAML>=6.0.4"]
 
 [project.optional-dependencies]
 agent = ["anthropic>=0.40", "openai>=1.40"]
