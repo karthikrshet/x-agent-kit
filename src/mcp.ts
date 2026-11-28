@@ -2,7 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { XClient, configFromEnv } from "./client.js";
+import { XClient, ThreadError, configFromEnv } from "./client.js";
 import { splitThread, weightedLength } from "./text.js";
 import { addToQueue, loadQueue } from "./queue.js";
 import { formatReleasePost } from "./release.js";
@@ -34,6 +34,10 @@ const safe =
     try {
       return ok(await fn(args));
     } catch (e) {
+      if (e instanceof ThreadError) {
+        // Keep what was posted visible, and hand back the rest to paste by hand.
+        return { content: [{ type: "text", text: JSON.stringify({ error: e.message, posted: e.posted, paste_manually: e.remaining }, null, 2) }], isError: true };
+      }
       return fail(e);
     }
   };
@@ -127,7 +131,9 @@ server.registerTool(
 server.registerTool(
   "x_post",
   {
-    description: "Publish a single post to X. Only call after the user approved the exact text." + dryNote,
+    description:
+      "Publish a single post to X. Only call after the user approved the exact text. Note: X only allows API replies (reply_to) to posts whose author mentioned or quoted you; for anyone else, give the user a draft to paste." +
+      dryNote,
     inputSchema: {
       text: z.string(),
       reply_to: z.string().optional().describe("Post ID to reply to"),

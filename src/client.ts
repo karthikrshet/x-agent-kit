@@ -8,6 +8,21 @@ export interface PostedTweet {
   url: string;
 }
 
+/** A thread stopped partway: `posted` went out; paste `remaining` as replies to the last one. */
+export class ThreadError extends Error {
+  constructor(
+    readonly posted: PostedTweet[],
+    readonly remaining: string[],
+    reason: string,
+  ) {
+    super(
+      `Thread stopped after ${posted.length}/${posted.length + remaining.length} posts: ${reason}. ` +
+        (posted.length ? `Paste the remaining ${remaining.length} post(s) as replies to ${posted[posted.length - 1].url}.` : ""),
+    );
+    this.name = "ThreadError";
+  }
+}
+
 export interface XClientConfig {
   appKey?: string;
   appSecret?: string;
@@ -113,19 +128,21 @@ export class XClient {
     return { id: res.data.id, text: res.data.text, url: await this.urlFor(res.data.id) };
   }
 
-  /** Post a list of texts as a reply chain. Stops on first failure and reports what was posted. */
+  /**
+   * Post a list of texts as a reply chain. If X refuses a post partway (e.g. API reply limits),
+   * it throws a ThreadError that lists what was posted and the remaining posts to paste by hand.
+   */
   async thread(texts: string[], opts: { replyTo?: string } = {}): Promise<PostedTweet[]> {
     texts.forEach((t) => this.assertLength(t));
     const posted: PostedTweet[] = [];
     let parent = opts.replyTo;
-    for (const t of texts) {
+    for (const [i, t] of texts.entries()) {
       try {
         const p = await this.post(t, { replyTo: parent });
         posted.push(p);
         parent = p.id;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        throw new Error(`Thread failed after ${posted.length}/${texts.length} posts: ${msg}`);
+        throw new ThreadError(posted, texts.slice(i), err instanceof Error ? err.message : String(err));
       }
     }
     return posted;
