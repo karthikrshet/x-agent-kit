@@ -13,7 +13,11 @@ from pathlib import Path
 from typing import Any, Iterable
 
 import yaml
-from twitter_text import parse_tweet
+
+from ._compat import ensure_pkg_resources
+
+ensure_pkg_resources()
+from twitter_text import parse_tweet  # noqa: E402
 
 DEFAULT_MAX = 280
 THREAD_BREAK = re.compile(r"\n\s*---\s*\n")
