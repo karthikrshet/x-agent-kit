@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=84.2.1", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -16,10 +16,10 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Quality Assurance",
 ]
-dependencies = ["twitter-text-parser>=3.0.0", "PyYAML>=6.0"]
+dependencies = ["twitter-text-parser>=3.0.0", "PyYAML>=6.0.4"]
 
 [project.optional-dependencies]
-agent = ["anthropic>=0.40", "openai>=1.40"]
+agent = ["anthropic>=2.14.0", "openai>=3.59.0"]
 dev = ["pytest>=8"]
 
 [project.scripts]

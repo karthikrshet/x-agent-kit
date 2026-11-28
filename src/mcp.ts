@@ -7,6 +7,9 @@ import { splitThread, weightedLength } from "./text.js";
 import { addToQueue, loadQueue } from "./queue.js";
 import { formatReleasePost } from "./release.js";
 
+// Validate without zod's JIT, which builds functions at runtime (safer, CSP-friendly).
+z.config({ jitless: true });
+
 const client = new XClient(configFromEnv());
 const QUEUE = process.env.X_QUEUE_FILE ?? "x-queue.yaml";
 

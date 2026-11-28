@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+- Dependencies: TypeScript 7, Vitest 5, zod 4, @types/node 26, actions/checkout v7, actions/setup-node v7, anthropic ≥2.14, openai ≥3.59, PyYAML ≥6.0.4, setuptools ≥84.2.1 (build)
+- CI runs the test suite on Node 22 and a dependency-free runtime smoke test of the bundled server and CLI on Node 18, 20 and 24
+
+### Fixed
+- Python validator works with setuptools releases that no longer ship `pkg_resources`, on Python 3.10 to 3.13
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

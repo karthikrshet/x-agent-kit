@@ -5,18 +5,9 @@ updates:
     schedule: { interval: weekly }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
-    ignore:
-      # vitest 5+ needs Node 22, but CI still tests Node 18 and 20.
-      - dependency-name: vitest
-        update-types: [version-update:semver-major]
-      # Keep Node types at the oldest supported Node so newer APIs can't slip in.
-      - dependency-name: "@types/node"
-        update-types: [version-update:semver-major]
   - package-ecosystem: pip
     directory: /
     schedule: { interval: weekly }
-    # Library: only raise minimum versions for security fixes, not every release.
-    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

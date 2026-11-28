@@ -24,8 +24,7 @@
         },
         "required": [
           "text"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   },
@@ -46,8 +45,7 @@
         },
         "required": [
           "text"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   },
@@ -63,18 +61,17 @@
             "type": "string"
           },
           "reply_to": {
-            "type": "string",
-            "description": "Post ID to reply to"
+            "description": "Post ID to reply to",
+            "type": "string"
           },
           "quote": {
-            "type": "string",
-            "description": "Post ID to quote"
+            "description": "Post ID to quote",
+            "type": "string"
           }
         },
         "required": [
           "text"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   },
@@ -101,8 +98,7 @@
           "reply_to": {
             "type": "string"
           }
-        },
-        "additionalProperties": false
+        }
       }
     }
   },
@@ -120,8 +116,7 @@
         },
         "required": [
           "id"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   },
@@ -144,8 +139,7 @@
         },
         "required": [
           "query"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   },
@@ -162,8 +156,7 @@
             "minimum": 1,
             "maximum": 100
           }
-        },
-        "additionalProperties": false
+        }
       }
     }
   },
@@ -176,18 +169,17 @@
         "type": "object",
         "properties": {
           "ids": {
+            "minItems": 1,
+            "maxItems": 100,
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "minItems": 1,
-            "maxItems": 100
+            }
           }
         },
         "required": [
           "ids"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   },
@@ -216,8 +208,7 @@
         "required": [
           "text",
           "at"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   },
@@ -254,8 +245,8 @@
             "type": "string"
           },
           "notes": {
-            "type": "string",
-            "description": "Release notes markdown"
+            "description": "Release notes markdown",
+            "type": "string"
           },
           "template": {
             "type": "string"
@@ -265,8 +256,7 @@
           "repo",
           "tag",
           "url"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   }
