@@ -1,0 +1,21 @@
+name: 🐛 Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [MCP server, CLI, GitHub Action, Python validator, x-draft agent, LLM bridge, Skills/agents, Claude Code plugin, Docs]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command or prompt, expected vs actual behavior. Remove any API keys.
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Node 20 / Python 3.12 / macOS / Claude Code 2.x / Cursor …"
