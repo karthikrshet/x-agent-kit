@@ -7,7 +7,7 @@ branding:
 
 inputs:
   mode:
-    description: "release | queue | post"
+    description: "release | queue | post | validate"
     required: true
     default: "release"
   text:
@@ -25,16 +25,23 @@ inputs:
     description: "Print instead of posting"
     required: false
     default: "false"
+  strict:
+    description: "validate mode: treat warnings as errors"
+    required: false
+    default: "false"
   x-api-key:
-    description: "X API key (consumer key)"
-    required: true
+    description: "X API key (consumer key). Not needed for validate mode"
+    required: false
   x-api-secret:
+    required: false
     description: "X API secret (consumer secret)"
     required: true
   x-access-token:
+    required: false
     description: "X access token (user context, Read and Write)"
     required: true
   x-access-secret:
+    required: false
     description: "X access token secret"
     required: true
 
@@ -53,11 +60,32 @@ runs:
   using: "composite"
   steps:
     - uses: actions/setup-node@v4
+      if: inputs.mode != 'validate'
       with:
         node-version: "20"
 
+    - uses: actions/setup-python@v5
+      if: inputs.mode == 'validate'
+      with:
+        python-version: "3.12"
+
+    - name: Validate queue
+      if: inputs.mode == 'validate'
+      shell: bash
+      env:
+        QUEUE_FILE: ${{ inputs.queue-file }}
+        STRICT: ${{ inputs.strict }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        pip install --quiet "$ACTION_PATH"
+        args=(--format github)
+        [ "$STRICT" = "true" ] && args+=(--strict)
+        x-validate "${args[@]}" queue "$QUEUE_FILE"
+
     - name: Run
       id: run
+      if: inputs.mode != 'validate'
       shell: bash
       env:
         # Everything user-controlled goes through env vars, never inline
