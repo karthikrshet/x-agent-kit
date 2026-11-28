@@ -221,7 +221,7 @@ def validate_queue(
         item_id = str(item.get("id", "")).strip() or f"#{idx}"
         tag = lambda xs: _tag(xs, item=item_id)  # noqa: E731
 
-        unknown = set(item) - {"id", "at", "text", "thread", "status", "posted_at", "urls", "error"}
+        unknown = set(item) - {"id", "at", "text", "thread", "status", "posted_at", "urls", "error", "source", "also", "also_urls", "also_errors"}
         if unknown:
             report.extend(tag([Issue("warning", "unknown-field", f"Unknown field(s): {', '.join(sorted(unknown))}")]))
 
