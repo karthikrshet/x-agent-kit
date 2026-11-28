@@ -6,29 +6,33 @@ on:
 
 jobs:
   node:
-    name: Node ${{ matrix.node }}
+    name: Node 22 (typecheck, tests, build)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: [18, 20, 22]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Smoke test bundled CLI (dry run)
-        env:
-          X_DRY_RUN: "true"
-        run: |
-          node server/x-agent-kit.mjs count "hello from CI"
-          node server/x-agent-kit.mjs preview examples/launch-thread.md
-          node server/x-agent-kit.mjs queue list --queue examples/x-queue.yaml
-          node server/x-agent-kit.mjs thread examples/launch-thread.md --dry-run
+      - run: node scripts/smoke.mjs
+
+  runtime:
+    name: Runtime on Node ${{ matrix.node }}
+    # The bundled server and CLI need no install, so this checks what users actually run.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node scripts/smoke.mjs
 
   generated-files:
     name: Bundles and tool schemas are fresh
