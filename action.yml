@@ -56,11 +56,6 @@ runs:
       with:
         node-version: "20"
 
-    - name: Build x-agent-kit
-      shell: bash
-      working-directory: ${{ github.action_path }}
-      run: npm ci --no-audit --no-fund --loglevel=error && npm run build --silent
-
     - name: Run
       id: run
       shell: bash
@@ -81,7 +76,7 @@ runs:
         REL_NAME: ${{ github.event.release.name }}
         REL_URL: ${{ github.event.release.html_url }}
         REL_BODY: ${{ github.event.release.body }}
-        KIT: ${{ github.action_path }}/dist/cli.js
+        KIT: ${{ github.action_path }}/server/x-agent-kit.mjs
       run: |
         set -euo pipefail
         case "$MODE" in
