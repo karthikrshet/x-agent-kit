@@ -1,8 +1,8 @@
 <div align="center">
 
-# x-agent-kit
+<img src="assets/banner.png" alt="x-agent-kit: your AI growth team for X, built for open source" width="100%"/>
 
-### Your AI growth team for X (Twitter). Built for open-source builders.
+# x-agent-kit
 
 Draft, validate, schedule and announce on X from **Claude, Cursor, Copilot, Codex, Gemini, Kimi** or **any LLM**.<br/>
 Every post is previewed and approved by you. MIT licensed.
@@ -16,7 +16,7 @@ Every post is previewed and approved by you. MIT licensed.
 ![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
 
-[Quick start](#-quick-start) · [How it works](#-how-it-works-the-agentic-workflow) · [Features](#-whats-inside) · [Integrations](#-works-with-every-ai-tool) · [Algorithm](#-built-on-xs-published-ranking-signals) · [Contributing](#-contributing)
+[Watch the video](#-watch-the-30-second-explainer) · [Quick start](#-quick-start) · [How it works](#-how-it-works-the-agentic-workflow) · [Features](#-whats-inside) · [Integrations](#-works-with-every-ai-tool) · [Algorithm](#-built-on-xs-published-ranking-signals) · [Contributing](#-contributing)
 
 </div>
 
@@ -36,6 +36,19 @@ You ship great code. Then nobody hears about it, because posting consistently on
 | Locked into one AI tool or SaaS | Works with 20+ AI tools and models, self-hosted, MIT |
 
 **You stay in control:** dry-run by default, preview before every post, no auto-follows, likes, DMs or reply spam.
+
+---
+
+## 🎬 Watch the 30-second explainer
+
+<div align="center">
+
+[![Watch the 30-second x-agent-kit explainer](assets/video-poster.png)](docs/x-agent-kit-explainer.mp4)
+
+*From terminal to timeline: how agents turn your repo into posts, how the validator and your approval keep them clean, and the three ways to ship.*<br/>
+Want to narrate it? Use the timed [voiceover script](docs/video-script.md).
+
+</div>
 
 ---
 
