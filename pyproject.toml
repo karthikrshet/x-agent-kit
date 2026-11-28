@@ -25,6 +25,7 @@ dev = ["pytest>=8"]
 [project.scripts]
 x-validate = "x_agent_kit.cli:main"
 x-draft = "x_agent_kit.agent:main"
+x-autopilot = "x_agent_kit.autopilot.runner:main"
 
 [project.urls]
 Homepage = "https://github.com/karthikrshet/x-agent-kit"
