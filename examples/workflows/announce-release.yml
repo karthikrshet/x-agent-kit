@@ -1,0 +1,20 @@
+# Copy to .github/workflows/announce-release.yml in YOUR repo.
+# Needs repo secrets: X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET
+name: Announce release on X
+on:
+  release:
+    types: [published]
+
+jobs:
+  announce:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: karthikrshet/x-agent-kit@v1
+        with:
+          mode: release
+          template: "🚀 {name} {tag} is out!\n\n{highlights}\n\n{url}"
+          x-api-key: ${{ secrets.X_API_KEY }}
+          x-api-secret: ${{ secrets.X_API_SECRET }}
+          x-access-token: ${{ secrets.X_ACCESS_TOKEN }}
+          x-access-secret: ${{ secrets.X_ACCESS_SECRET }}
