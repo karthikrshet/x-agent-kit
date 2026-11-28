@@ -44947,6 +44947,36 @@ ${a.linkedin_post}
 </linkedin>`
   },
   {
+    name: "x_quote",
+    title: "Draft a quote post",
+    description: "A quote post that adds your own insight to someone else's post (posted from the app if your API access can't quote).",
+    args: {
+      post: { description: "The post you're quoting", required: !0 },
+      angle: { description: "Your take: agree and extend, a counterpoint, a data point, a how-to" },
+      tier: { description: "basic or premium" }
+    },
+    task: (a) => `${tierLine(a.tier)}
+Write 3 quote-post options (angle: ${a.angle ?? "add a specific insight or example"}). Each must add something the original doesn't: a number, an example, a counterpoint, a how-to. No "This \u{1F446}", no "So true". Credit the idea, never mock the author.
+
+<quoted_post>
+${a.post}
+</quoted_post>`
+  },
+  {
+    name: "x_dm_cta",
+    title: "Write a DM call-to-action",
+    description: "A closing line that invites interested readers to DM you, plus reply drafts for the DMs that come in (never sent automatically).",
+    args: {
+      offer: { description: "What people get by messaging you: a guide, a demo, help with X", required: !0 },
+      post: { description: "The post the CTA closes (optional)" }
+    },
+    task: (a) => `Write: (1) 3 closing lines that invite readers to DM a specific keyword for ${a.offer} (low-pressure, one line each, no fake scarcity); (2) a short, friendly reply template for when someone DMs the keyword; (3) a follow-up for 3 days later if they asked a question. Never suggest automated or unsolicited DMs: these are drafts for the author to send by hand.${a.post ? `
+
+<post>
+${a.post}
+</post>` : ""}`
+  },
+  {
     name: "x_reply",
     title: "Draft a reply",
     description: "A short, specific reply that keeps a conversation going (for posts that mention you).",
@@ -44969,6 +44999,18 @@ ${def.task(args)}`;
 }
 
 // src/client.ts
+var ThreadError = class extends Error {
+  constructor(posted, remaining, reason) {
+    super(
+      `Thread stopped after ${posted.length}/${posted.length + remaining.length} posts: ${reason}. ` + (posted.length ? `Paste the remaining ${remaining.length} post(s) as replies to ${posted[posted.length - 1].url}.` : "")
+    );
+    this.posted = posted;
+    this.remaining = remaining;
+    this.name = "ThreadError";
+  }
+  posted;
+  remaining;
+};
 function configFromEnv(env = process.env) {
   return {
     appKey: env.X_API_KEY,
@@ -45036,17 +45078,19 @@ var XClient = class {
     let res = await this.writer().v2.tweet(payload);
     return { id: res.data.id, text: res.data.text, url: await this.urlFor(res.data.id) };
   }
-  /** Post a list of texts as a reply chain. Stops on first failure and reports what was posted. */
+  /**
+   * Post a list of texts as a reply chain. If X refuses a post partway (e.g. API reply limits),
+   * it throws a ThreadError that lists what was posted and the remaining posts to paste by hand.
+   */
   async thread(texts, opts = {}) {
     texts.forEach((t) => this.assertLength(t));
     let posted = [], parent = opts.replyTo;
-    for (let t of texts)
+    for (let [i, t] of texts.entries())
       try {
         let p = await this.post(t, { replyTo: parent });
         posted.push(p), parent = p.id;
       } catch (err) {
-        let msg = err instanceof Error ? err.message : String(err);
-        throw new Error(`Thread failed after ${posted.length}/${texts.length} posts: ${msg}`);
+        throw new ThreadError(posted, texts.slice(i), err instanceof Error ? err.message : String(err));
       }
     return posted;
   }
@@ -45121,13 +45165,16 @@ function extractHighlights(md) {
 
 // src/format.ts
 var URL_RE = /https?:\/\/\S+/, HASHTAG_RE = /(^|\s)#\w+/g, FAKE_BOLD_RE = /[\u{1D400}-\u{1D7FF}]/u, WEAK_OPENER_RE = /^(excited to|thrilled to|so,|just wanted to|check out|a thread|🧵)/i, BAIT_RE = /(follow for follow|f4f|like for like|rt (if|to win)|retweet (if|to win))/i, QUESTION_RE = /\?\s*$|\b(what do you think|which one|how do you|what's your|tell me)\b/i;
+function bannedFromEnv(env = process.env) {
+  return (env.X_BANNED_WORDS ?? "").split(",").map((w) => w.trim()).filter(Boolean);
+}
 function tidy(text) {
   return text.replace(/\r\n/g, `
 `).replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, `
 
 `).trim();
 }
-function formatPost(input2, tier = "basic", format = "auto") {
+function formatPost(input2, tier = "basic", format = "auto", banned = bannedFromEnv()) {
   let text = tidy(input2), limit = LIMITS[tier], checks = [], explicitThread = /\n\s*---\s*\n/.test(text), shape;
   format === "thread" || format === "auto" && explicitThread ? shape = "thread" : format === "long" || format === "auto" && tier === "premium" && weightedLength(text) > LIMITS.basic ? shape = "long" : format === "single" ? shape = "single" : shape = weightedLength(text) <= LIMITS.basic ? "single" : "thread", shape === "long" && tier !== "premium" && (checks.push({ level: "error", message: "Long posts need X Premium. Use a thread, or set tier to premium." }), shape = "thread");
   let posts = (shape === "thread" ? splitThread(text, { maxLength: LIMITS.basic }) : [text]).map((t, i) => ({ n: i + 1, length: weightedLength(t), text: t })), first = posts[0]?.text ?? "", all = posts.map((p) => p.text).join(`
@@ -45141,7 +45188,9 @@ function formatPost(input2, tier = "basic", format = "auto") {
 `)[0];
   WEAK_OPENER_RE.test(firstLine) && checks.push({ level: "warning", message: "Weak opener: lead with the outcome or the most surprising true fact." }), !/\d/.test(firstLine) && !/(→|->|\bvs\b|\binstead of\b|\bwithout\b|\?)/i.test(firstLine) && checks.push({ level: "tip", message: "Hooks with a concrete number, contrast or question tend to stop the scroll." });
   let last = posts[posts.length - 1]?.text ?? "";
-  QUESTION_RE.test(last) || checks.push({ level: "tip", message: "End with a genuine question: replies are weighted far above likes." }), shape === "thread" && posts.length > 1 && URL_RE.test(first) && checks.push({ level: "warning", message: "Link in the first post: move it to the last post." }), shape !== "thread" && URL_RE.test(text) && checks.push({ level: "tip", message: "Outbound links tend to reduce reach: consider putting the link in a first reply." });
+  QUESTION_RE.test(last) || checks.push({ level: "tip", message: "End with a genuine question: replies are weighted far above likes." }), shape === "thread" && posts.length > 1 && URL_RE.test(first) && checks.push({ level: "warning", message: "Link in the first post: move it to the last post." }), shape !== "thread" && URL_RE.test(text) && checks.push({ level: "tip", message: "Outbound links tend to reduce reach: consider putting the link in a first reply." }), URL_RE.test(all) && checks.push({ level: "tip", message: "Via the X API, a post with a link costs $0.20 instead of $0.015 (pay-per-use pricing, Nov 2026)." });
+  for (let w of banned)
+    w && new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(all) && checks.push({ level: "error", message: `Contains "${w}" from your banned words list.` });
   let tags = all.match(HASHTAG_RE)?.length ?? 0;
   tags > 2 && checks.push({ level: "warning", message: `${tags} hashtags: use at most 1-2.` }), BAIT_RE.test(all) && checks.push({ level: "error", message: "Engagement bait ('RT if', 'follow for follow') gets posts down-ranked or reported." }), FAKE_BOLD_RE.test(all) && checks.push({ level: "warning", message: "Unicode 'bold' letters can't be read by screen readers or found by search. Use plain text, and bold in X's composer if needed." });
   let preview;
@@ -45176,7 +45225,7 @@ var client = new XClient(configFromEnv()), QUEUE = process.env.X_QUEUE_FILE ?? "
   try {
     return ok(await fn(args));
   } catch (e) {
-    return fail(e);
+    return e instanceof ThreadError ? { content: [{ type: "text", text: JSON.stringify({ error: e.message, posted: e.posted, paste_manually: e.remaining }, null, 2) }], isError: !0 } : fail(e);
   }
 }, dryNote = client.dryRun ? " (DRY RUN: nothing is actually posted)" : "";
 server.registerTool(
@@ -45252,7 +45301,7 @@ server.registerTool(
 server.registerTool(
   "x_post",
   {
-    description: "Publish a single post to X. Only call after the user approved the exact text." + dryNote,
+    description: "Publish a single post to X. Only call after the user approved the exact text. Note: X only allows API replies (reply_to) to posts whose author mentioned or quoted you; for anyone else, give the user a draft to paste." + dryNote,
     inputSchema: {
       text: external_exports.string(),
       reply_to: external_exports.string().optional().describe("Post ID to reply to"),

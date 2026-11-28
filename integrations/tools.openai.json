@@ -88,7 +88,7 @@
     "type": "function",
     "function": {
       "name": "x_post",
-      "description": "Publish a single post to X. Only call after the user approved the exact text.",
+      "description": "Publish a single post to X. Only call after the user approved the exact text. Note: X only allows API replies (reply_to) to posts whose author mentioned or quoted you; for anyone else, give the user a draft to paste.",
       "parameters": {
         "type": "object",
         "properties": {

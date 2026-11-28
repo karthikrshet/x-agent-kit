@@ -16825,6 +16825,18 @@ function tierFromEnv(env = process.env) {
 }
 
 // src/client.ts
+var ThreadError = class extends Error {
+  constructor(posted, remaining, reason) {
+    super(
+      `Thread stopped after ${posted.length}/${posted.length + remaining.length} posts: ${reason}. ` + (posted.length ? `Paste the remaining ${remaining.length} post(s) as replies to ${posted[posted.length - 1].url}.` : "")
+    );
+    this.posted = posted;
+    this.remaining = remaining;
+    this.name = "ThreadError";
+  }
+  posted;
+  remaining;
+};
 function configFromEnv(env = process.env) {
   return {
     appKey: env.X_API_KEY,
@@ -16892,17 +16904,19 @@ var XClient = class {
     let res = await this.writer().v2.tweet(payload);
     return { id: res.data.id, text: res.data.text, url: await this.urlFor(res.data.id) };
   }
-  /** Post a list of texts as a reply chain. Stops on first failure and reports what was posted. */
+  /**
+   * Post a list of texts as a reply chain. If X refuses a post partway (e.g. API reply limits),
+   * it throws a ThreadError that lists what was posted and the remaining posts to paste by hand.
+   */
   async thread(texts, opts = {}) {
     texts.forEach((t) => this.assertLength(t));
     let posted = [], parent = opts.replyTo;
-    for (let t of texts)
+    for (let [i, t] of texts.entries())
       try {
         let p = await this.post(t, { replyTo: parent });
         posted.push(p), parent = p.id;
       } catch (err) {
-        let msg = err instanceof Error ? err.message : String(err);
-        throw new Error(`Thread failed after ${posted.length}/${texts.length} posts: ${msg}`);
+        throw new ThreadError(posted, texts.slice(i), err instanceof Error ? err.message : String(err));
       }
     return posted;
   }
