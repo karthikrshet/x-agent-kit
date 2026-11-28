@@ -14,6 +14,12 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - **Growth know-how for any model:** 7 MCP prompts (`x_viral_post`, `x_thread`, `x_premium_long_post`, `x_rewrite`, `x_repurpose_linkedin`, `x_reply`, `x_system_prompt`), skills served as MCP resources, `prompts/x-growth-system-prompt.md` for chat apps, and the bridge sends the playbook to every model
 - `x_format_post` MCP tool: tier-aware formatting plus ranking checks (hook, question, link placement, hashtags, bait, Unicode bold, skimmability)
 - Skills `x-post-formatter` and `x-premium-longform`, agents `x-post-architect` and `x-ab-tester`, and the `/post` command
+- **Niche research** (`x-research`): classifies posts from the X API or pasted text by hook pattern, format and signals, and shows which patterns perform; `x-researcher` agent and `x-niche-research` skill
+- **No-API mode:** manual metrics (`x-report --manual`), pasted research, review-mode posting
+- **Account profile** (`account:` in x-agent-kit.yml) used by every writer, and **brand-safety banned words** (`banned_words`, `--ban-file`, `X_BANNED_WORDS`)
+- **Cost estimator** (`x-autopilot cost`) and `docs/x-api-facts.md`: pay-per-use prices, summoned-reply limits and workarounds, all sourced and dated
+- Threads that X stops partway now report the posted URLs and the remaining posts to paste
+- `x_quote` and `x_dm_cta` MCP prompts and the `x-dm-funnel` skill (drafts only)
 
 ### Changed
 - Dependencies: TypeScript 7, Vitest 5, zod 4, @types/node 26, actions/checkout v7, actions/setup-node v7, anthropic ≥2.14, openai ≥3.59, PyYAML ≥6.0.4, setuptools ≥84.2.1 (build)
