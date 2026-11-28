@@ -1,0 +1,22 @@
+# x-agent-kit's own autopilot config (dogfooding). Docs: docs/autopilot.md
+autopilot:
+  enabled: true
+  mode: review            # drafts arrive as a PR; merging it schedules them
+  timezone: Asia/Kolkata
+  posts_per_day: 1
+  post_times: ["09:30", "19:00"]
+  min_score: 60
+  voice: "friendly, specific, a builder talking to other open-source builders"
+  project: x-agent-kit
+  link: https://github.com/karthikrshet/x-agent-kit
+  sources:
+    git: true
+    github: true
+    inbox: content/inbox
+    evergreen:
+      - "Tip: run `x-validate score` on a draft before posting. It flags weak hooks, link-first threads and engagement bait, and scores reach out of 100."
+      - "X's 2023 ranking weighted a reply the author engages with 150x a like. x-agent-kit's reply assistant drafts replies so you can answer every one in the first hour."
+      - "Your content calendar can live in git: x-queue.yaml gets reviewed in PRs like code, and a GitHub Action posts each item on time."
+      - "x-agent-kit works with any model that supports tool calling: Claude, Kimi, OpenAI, DeepSeek, Gemini or a local Ollama model."
+  llm:
+    provider: anthropic
