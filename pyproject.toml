@@ -20,7 +20,7 @@ dependencies = ["twitter-text-parser>=3.0.0", "PyYAML>=6.0.4"]
 
 [project.optional-dependencies]
 agent = ["anthropic>=2.14.0", "openai>=3.59.0"]
-dev = ["pytest>=8"]
+dev = ["pytest>=9.2.0"]
 
 [project.scripts]
 x-validate = "x_agent_kit.cli:main"
