@@ -3,6 +3,7 @@
   x-autopilot init            create x-agent-kit.yml and content/inbox/
   x-autopilot plan            preview today's posts (writes nothing)
   x-autopilot run             add today's posts to x-queue.yaml and update the state file
+  x-autopilot cost            estimate the monthly X API cost of this configuration
 
 In `auto` mode the scheduled-posts workflow publishes them at their times. In `review`
 mode the autopilot workflow opens a pull request instead, and merging it is the approval.
@@ -154,7 +155,7 @@ def init(repo_dir: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="x-autopilot", description="Daily X autopilot for your project.")
-    p.add_argument("command", choices=["init", "plan", "run"])
+    p.add_argument("command", choices=["init", "plan", "run", "cost"])
     p.add_argument("--config", default="x-agent-kit.yml")
     p.add_argument("--repo", default=".")
     p.add_argument("--no-llm", action="store_true", help="Use templates only")
@@ -164,6 +165,14 @@ def main(argv: list[str] | None = None) -> int:
         init(a.repo)
         return 0
     cfg = load_config(Path(a.repo) / a.config)
+    if a.command == "cost":
+        from ..costs import estimate, render
+
+        # Templates add the project link to releases/feeds; assume ~1 in 4 posts carries a URL when a link is set.
+        share = 0.25 if cfg.link else 0.1
+        e = estimate(cfg.posts_per_day, link_share=share, posts_per_item=1.3 if cfg.tier == "basic" else 1.0, prices=cfg.api_costs)
+        print(render(e, f"Assumes {cfg.posts_per_day} posts/day, ~{int(share * 100)}% with a link, tier {cfg.tier}."))
+        return 0
     res = run(cfg, a.repo, dry_run=a.command == "plan", llm=None if a.no_llm else "auto")
     md = summary_markdown(res)
     print(md)

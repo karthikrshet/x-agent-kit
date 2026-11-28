@@ -45,3 +45,12 @@ def test_manual_metrics_csv(tmp_path):
     assert stats[0].id == "11" and stats[0].engagement == 50 + 30 + 6 and stats[3].impressions is None
     w = learn(stats, {})
     assert w["release"] > 1 > w["evergreen"]
+
+
+def test_cost_estimate_reflects_link_premium(capsys):
+    from x_agent_kit.costs import estimate, render
+    plain = estimate(2, link_share=0.0, weekly_report=False)
+    links = estimate(2, link_share=1.0, weekly_report=False)
+    assert round(plain.total, 2) == 0.90  # 60 posts × $0.015
+    assert round(links.total, 2) == 12.00  # 60 posts × $0.20
+    assert "13×" in render(links)

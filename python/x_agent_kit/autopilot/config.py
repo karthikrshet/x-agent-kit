@@ -62,6 +62,7 @@ class Config:
     queue_file: str = "x-queue.yaml"
     state_file: str = ".x-agent-kit/state.json"
     banned_words: list[str] = field(default_factory=list)  # never post these (brand safety)
+    api_costs: dict = field(default_factory=dict)  # override X API prices used by `x-autopilot cost`
     sources: Sources = field(default_factory=Sources)
     llm: LLMConfig = field(default_factory=LLMConfig)
     account: Account = field(default_factory=Account)
