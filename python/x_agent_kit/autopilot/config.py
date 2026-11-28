@@ -37,7 +37,8 @@ class Config:
     posts_per_day: int = 2
     post_times: list[str] = field(default_factory=lambda: ["09:30", "19:00"])
     min_score: int = 55
-    max_length: int = 280
+    tier: str = "basic"  # basic: 280 per post · premium: long posts up to 25,000
+    max_length: int = 0  # 0 = by tier
     also: list[str] = field(default_factory=list)  # cross-post: bluesky, linkedin
     voice: str = "friendly, specific, developer to developer"
     project: str | None = None  # display name; defaults to the repo name
@@ -47,8 +48,14 @@ class Config:
     sources: Sources = field(default_factory=Sources)
     llm: LLMConfig = field(default_factory=LLMConfig)
 
+    def __post_init__(self) -> None:
+        if not self.max_length:
+            self.max_length = 25_000 if self.tier == "premium" else 280
+
     def validate(self) -> list[str]:
         errors = []
+        if self.tier not in {"basic", "premium"}:
+            errors.append(f"autopilot.tier must be 'basic' or 'premium', not {self.tier!r}")
         if self.mode not in {"review", "auto"}:
             errors.append(f"autopilot.mode must be 'review' or 'auto', not {self.mode!r}")
         if not 1 <= self.posts_per_day <= 8:

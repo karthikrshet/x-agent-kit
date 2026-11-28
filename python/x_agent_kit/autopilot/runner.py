@@ -115,6 +115,7 @@ autopilot:
   enabled: true
   mode: review            # review: open a PR with the day's drafts · auto: post without asking
   timezone: Asia/Kolkata  # any IANA timezone
+  tier: basic             # basic (280 per post) or premium (long posts up to 25,000)
   posts_per_day: 2
   post_times: ["09:30", "19:00"]
   min_score: 55           # drafts below this reach score are rewritten or dropped

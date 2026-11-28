@@ -26,8 +26,13 @@ Rules, from what X's published ranking rewards:
 - At most {hashtags} hashtag(s). At most one emoji per post. No hype words (game-changer, revolutionary, insane).
 - NEVER invent metrics, users, quotes or features that are not in the material.
 - Each post at most {limit} weighted characters (URLs count as 23, emoji as 2).
-Reply with JSON only: {{"format": "single" | "thread", "posts": ["...", "..."]}}. Use "thread" only when the material
-genuinely needs 3-6 posts (a release with several features, a long article); otherwise "single"."""
+{tier_rules}
+Reply with JSON only: {{"format": "single" | "thread" | "long", "posts": ["...", "..."]}}."""
+
+TIER_RULES = {
+    "basic": 'Account: BASIC (280 per post). Use "thread" (3-6 posts) only when the material genuinely needs it; otherwise "single".',
+    "premium": 'Account: PREMIUM (one post up to 25,000 characters). For rich material use "long": ONE post of 600-2,000 characters whose first 280 characters hook on their own (the feed cuts there), then short paragraphs separated by blank lines and "•" bullets. Plain text only (no Unicode bold). Use "single" for small updates.',
+}
 
 KIND_GOALS = {
     "release": "Announce this release: the 2-3 changes users will notice most.",
@@ -62,9 +67,9 @@ def _blocking(issues) -> list:
     return [i for i in issues if i.level == "error" or i.code in {"will-split", "spam-phrase"}]
 
 
-def _check(posts: list[str], max_length: int):
-    issues = validate_thread(posts, max_length) if len(posts) > 1 else validate_text(posts[0], max_length)
-    score = (score_thread("\n---\n".join(posts)) if len(posts) > 1 else score_post(posts[0])).total
+def _check(posts: list[str], max_length: int, tier: str = "basic"):
+    issues = validate_thread(posts, 280) if len(posts) > 1 else validate_text(posts[0], max_length)
+    score = (score_thread("\n---\n".join(posts)) if len(posts) > 1 else score_post(posts[0], tier=tier)).total
     return issues, score
 
 
@@ -157,10 +162,11 @@ def make_llm(cfg: Config):
 def write(c: Candidate, cfg: Config, project: str, llm=None, attempts: int = 3) -> Draft | None:
     if llm is None:
         posts = [template_post(c, cfg, project)]
-        issues, score = _check(posts, cfg.max_length)
+        issues, score = _check(posts, cfg.max_length, cfg.tier)
         return Draft(c, posts, score, issues, "template") if not _blocking(issues) else None
 
-    system = SYSTEM.format(voice=cfg.voice, hashtags=1, limit=cfg.max_length - 6)
+    limit = 280 - 6 if cfg.tier == "basic" else cfg.max_length
+    system = SYSTEM.format(voice=cfg.voice, hashtags=1, limit=limit, tier_rules=TIER_RULES.get(cfg.tier, TIER_RULES["basic"]))
     material = f"Project: {project}\nLink: {c.url or cfg.link or 'none'}\nTask: {KIND_GOALS.get(c.kind, KIND_GOALS['inbox'])}\n\n<material>\n{c.short()}\n</material>"
     messages = [{"role": "user", "content": material}]
     best: Draft | None = None
@@ -172,7 +178,7 @@ def write(c: Candidate, cfg: Config, project: str, llm=None, attempts: int = 3) 
         posts = _parse(raw)
         if not posts:
             continue
-        issues, score = _check(posts, cfg.max_length)
+        issues, score = _check(posts, cfg.max_length, cfg.tier)
         problems = _blocking(issues)
         if not problems and score >= cfg.min_score:
             return Draft(c, posts, score, issues, "llm")
