@@ -144,10 +144,11 @@ server.registerTool(
       at: z.string().describe("ISO 8601 time with offset, e.g. 2026-12-01T09:30:00+05:30"),
       thread: z.boolean().optional(),
       id: z.string().optional(),
+      also: z.array(z.enum(["bluesky", "linkedin"])).optional().describe("Also cross-post to these networks"),
     },
   },
-  safe(({ text, at, thread, id }: { text: string; at: string; thread?: boolean; id?: string }) =>
-    addToQueue(QUEUE, { text, at, thread, id }),
+  safe(({ text, at, thread, id, also }: { text: string; at: string; thread?: boolean; id?: string; also?: string[] }) =>
+    addToQueue(QUEUE, { text, at, thread, id, also }),
   ),
 );
 
