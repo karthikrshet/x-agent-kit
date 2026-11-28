@@ -5,6 +5,9 @@ on:
   pull_request:
     paths: ["x-queue.yaml", "examples/x-queue.yaml"]
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
