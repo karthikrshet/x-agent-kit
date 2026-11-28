@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "x-agent-kit"
 version = "0.3.0"
-description = "Validate X (Twitter) posts, threads and git-based post queues, plus a Claude thread-drafting agent. Part of x-agent-kit."
+description = "X agents and X (Twitter) automation in Python: post validator, reach scorer, niche research, daily autopilot and weekly report. Part of x-agent-kit."
 readme = "python/README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Karthik Rajesh Shet" }]
 requires-python = ">=3.10"
-keywords = ["twitter", "x", "validator", "linter", "claude", "agent", "pre-commit"]
+keywords = ["x-agents", "x-automation", "twitter-automation", "twitter", "x", "validator", "autopilot", "claude", "agent", "pre-commit", "social-media-automation"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Quality Assurance",
