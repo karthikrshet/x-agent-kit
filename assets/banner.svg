@@ -21,9 +21,9 @@
   <text x="404" y="358" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="36" fill="#AEB7C0">Your AI growth team for X. Built for open source.</text>
   <!-- feature pills -->
   <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="600" fill="#E7ECF0">
-    <rect x="404" y="404" width="160" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="484" y="437" text-anchor="middle">9 skills</text>
-    <rect x="578" y="404" width="160" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="658" y="437" text-anchor="middle">5 agents</text>
-    <rect x="752" y="404" width="200" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="852" y="437" text-anchor="middle">12 MCP tools</text>
+    <rect x="404" y="404" width="160" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="484" y="437" text-anchor="middle">11 skills</text>
+    <rect x="578" y="404" width="160" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="658" y="437" text-anchor="middle">7 agents</text>
+    <rect x="752" y="404" width="200" height="50" rx="25" fill="#151C25" stroke="#2A323C" stroke-width="2"/><text x="852" y="437" text-anchor="middle">13 MCP tools</text>
     <rect x="966" y="404" width="210" height="50" rx="25" fill="#151C25" stroke="#F5A623" stroke-width="2"/><text x="1071" y="437" text-anchor="middle" fill="#F5A623">MIT licensed</text>
   </g>
   <text x="404" y="524" font-family="JetBrains Mono, DejaVu Sans Mono, Menlo, monospace" font-size="24" fill="#1D9BF0" textLength="772" lengthAdjust="spacingAndGlyphs">Claude · Cursor · Copilot · Codex · Gemini · Kimi · Ollama</text>
