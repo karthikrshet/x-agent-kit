@@ -9,13 +9,29 @@
     "type": "git",
     "url": "https://github.com/karthikrshet/x-agent-kit"
   },
-  "keywords": ["twitter", "x", "mcp", "claude", "agent", "automation", "github-action", "open-source"],
+  "keywords": [
+    "twitter",
+    "x",
+    "mcp",
+    "claude",
+    "agent",
+    "automation",
+    "github-action",
+    "open-source"
+  ],
   "bin": {
     "x-agent-kit": "dist/cli.js",
     "x-agent-kit-mcp": "dist/mcp.js"
   },
-  "files": ["dist", "skills", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev:mcp": "tsx src/mcp.ts",
@@ -33,6 +49,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/twitter-text": "^3.1.0",
+    "esbuild": "^0.28.2",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"
