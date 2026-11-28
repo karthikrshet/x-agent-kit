@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   announce:
-    if: ${{ !github.event.release.prerelease }}
+    # Opt-in: set the repo variable X_AUTOPILOT to "on" and add the X_* secrets.
+    if: ${{ vars.X_AUTOPILOT == 'on' && !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
