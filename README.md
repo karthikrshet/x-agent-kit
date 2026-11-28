@@ -16,7 +16,7 @@ Every post is previewed and approved by you. MIT licensed.
 ![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
 
-[Watch the video](#-watch-the-30-second-explainer) · [Quick start](#-quick-start) · [How it works](#-how-it-works-the-agentic-workflow) · [Features](#-whats-inside) · [Integrations](#-works-with-every-ai-tool) · [Algorithm](#-built-on-xs-published-ranking-signals) · [Contributing](#-contributing)
+[See it in action](#-see-it-in-action) · [Quick start](#-quick-start) · [How it works](#-how-it-works-the-agentic-workflow) · [Features](#-whats-inside) · [Integrations](#-works-with-every-ai-tool) · [Algorithm](#-built-on-xs-published-ranking-signals) · [Contributing](#-contributing)
 
 </div>
 
@@ -39,14 +39,15 @@ You ship great code. Then nobody hears about it, because posting consistently on
 
 ---
 
-## 🎬 Watch the 30-second explainer
+## 🎬 See it in action
 
 <div align="center">
 
-[![Watch the 30-second x-agent-kit explainer](assets/video-poster.png)](docs/x-agent-kit-explainer.mp4)
+<img src="assets/demo.svg" alt="Animated demo: agents draft a post from your repo, the validator catches a mistake and fixes it, you approve, and posts land in the feed" width="100%"/>
 
-*From terminal to timeline: how agents turn your repo into posts, how the validator and your approval keep them clean, and the three ways to ship.*<br/>
-Want to narrate it? Use the timed [voiceover script](docs/video-script.md).
+*From terminal to timeline: agents draft from your repo → the validator fixes mistakes → you approve → it ships.*
+
+▶️ **[Watch the full 30-second explainer with music (MP4)](docs/x-agent-kit-explainer.mp4)** · 🎙️ [Voiceover script](docs/video-script.md)
 
 </div>
 
