@@ -3,15 +3,29 @@
   "displayName": "X Agent Kit",
   "version": "0.2.0",
   "description": "Grow your open-source project on X: 9 skills, 5 agents, 4 slash commands and an MCP server to draft, validate, schedule and post with human approval.",
-  "author": { "name": "Karthik Rajesh Shet", "url": "https://github.com/karthikrshet" },
+  "author": {
+    "name": "Karthik Rajesh Shet",
+    "url": "https://github.com/karthikrshet"
+  },
   "homepage": "https://github.com/karthikrshet/x-agent-kit",
   "repository": "https://github.com/karthikrshet/x-agent-kit",
   "license": "MIT",
-  "keywords": ["x", "twitter", "social", "marketing", "open-source", "mcp", "growth"],
+  "keywords": [
+    "x",
+    "twitter",
+    "social",
+    "marketing",
+    "open-source",
+    "mcp",
+    "growth"
+  ],
+  "icon": "./assets/icon.png",
   "mcpServers": {
     "x-agent-kit": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/server/x-agent-kit-mcp.mjs"],
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/x-agent-kit-mcp.mjs"
+      ],
       "env": {
         "X_API_KEY": "${user_config.x_api_key}",
         "X_API_SECRET": "${user_config.x_api_secret}",
@@ -22,10 +36,35 @@
     }
   },
   "userConfig": {
-    "x_api_key": { "type": "string", "title": "X API key", "description": "developer.x.com → your app → Keys and tokens (consumer key)", "sensitive": true },
-    "x_api_secret": { "type": "string", "title": "X API secret", "description": "Consumer secret", "sensitive": true },
-    "x_access_token": { "type": "string", "title": "X access token", "description": "User access token (generated after setting Read and write)", "sensitive": true },
-    "x_access_secret": { "type": "string", "title": "X access token secret", "description": "User access token secret", "sensitive": true },
-    "dry_run": { "type": "boolean", "title": "Dry run", "description": "Preview only: nothing is posted to X", "default": true }
+    "x_api_key": {
+      "type": "string",
+      "title": "X API key",
+      "description": "developer.x.com \u2192 your app \u2192 Keys and tokens (consumer key)",
+      "sensitive": true
+    },
+    "x_api_secret": {
+      "type": "string",
+      "title": "X API secret",
+      "description": "Consumer secret",
+      "sensitive": true
+    },
+    "x_access_token": {
+      "type": "string",
+      "title": "X access token",
+      "description": "User access token (generated after setting Read and write)",
+      "sensitive": true
+    },
+    "x_access_secret": {
+      "type": "string",
+      "title": "X access token secret",
+      "description": "User access token secret",
+      "sensitive": true
+    },
+    "dry_run": {
+      "type": "boolean",
+      "title": "Dry run",
+      "description": "Preview only: nothing is posted to X",
+      "default": true
+    }
   }
 }
