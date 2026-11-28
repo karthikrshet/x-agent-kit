@@ -1,0 +1,15 @@
+{
+  "name": "x-agent-kit",
+  "description": "X (Twitter) growth toolkit for open-source maintainers: skills, agents, commands and an MCP server.",
+  "owner": {
+    "name": "Karthik Rajesh Shet",
+    "url": "https://github.com/karthikrshet"
+  },
+  "plugins": [
+    {
+      "name": "x-agent-kit",
+      "source": "./",
+      "description": "Grow your open-source project on X with skills, agents, slash commands and an MCP server."
+    }
+  ]
+}
