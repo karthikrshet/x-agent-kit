@@ -16,7 +16,7 @@ Every post is previewed and approved by you. MIT licensed.
 ![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)
 ![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
 
-[See it in action](#-see-it-in-action) · [Quick start](#-quick-start) · [How it works](#-how-it-works-the-agentic-workflow) · [Features](#-whats-inside) · [Integrations](#-works-with-every-ai-tool) · [Algorithm](#-built-on-xs-published-ranking-signals) · [Contributing](#-contributing)
+[See it in action](#-see-it-in-action) · [Autopilot](#-daily-autopilot) · [Quick start](#-quick-start) · [How it works](#-how-it-works-the-agentic-workflow) · [Features](#-whats-inside) · [Integrations](#-works-with-every-ai-tool) · [Algorithm](#-built-on-xs-published-ranking-signals) · [Contributing](#-contributing)
 
 </div>
 
@@ -33,6 +33,8 @@ You ship great code. Then nobody hears about it, because posting consistently on
 | Guess what the algorithm wants | Drafts are scored against X's published ranking signals |
 | Typos, 281-char fails, link-first threads | A validator catches errors before anything ships |
 | Content calendar in your head | `x-queue.yaml` in git, reviewed in PRs, posted on schedule |
+| Posting daily takes an hour a day | The **daily autopilot** writes and posts from your commits, releases, notes and LinkedIn |
+| One network at a time | Each post can go to **X, Bluesky and LinkedIn** at once |
 | Locked into one AI tool or SaaS | Works with 20+ AI tools and models, self-hosted, MIT |
 
 **You stay in control:** dry-run by default, preview before every post, no auto-follows, likes, DMs or reply spam.
@@ -53,6 +55,34 @@ You ship great code. Then nobody hears about it, because posting consistently on
 
 ---
 
+## 🤖 Daily autopilot
+
+Turn it on once, and your project posts every day from real work:
+
+```
+07:00  gather   → new commits, releases, merged PRs, inbox notes, LinkedIn export, blog feeds
+       write    → any LLM (or templates), with hook + algorithm rules
+       check    → validator + reach score; rewrite or drop weak drafts
+       schedule → today's slots in your timezone (e.g. 09:30 and 19:00)
+09:30  post     → X (+ Bluesky, LinkedIn)
+Mon    report   → engagement by content kind → the autopilot leans into what works
+```
+
+- **Two modes:** `auto` posts on its own; `review` opens a PR every morning, and merging it is your approval.
+- **Never invents:** no new material means an evergreen tip or no post. Nothing is posted twice.
+- **LinkedIn → X:** drop in your LinkedIn data export and each post is rewritten for X.
+- **Free:** runs on GitHub Actions, with any model or none.
+
+```bash
+pip install git+https://github.com/karthikrshet/x-agent-kit
+x-autopilot init   # creates x-agent-kit.yml + content/inbox/
+x-autopilot plan   # preview today's posts
+```
+
+Full guide: **[docs/autopilot.md](docs/autopilot.md)** · Claude Code: `/x-agent-kit:autopilot`
+
+---
+
 ## 🚀 Quick start
 
 Pick your path. Each takes about 2 minutes.
@@ -64,13 +94,14 @@ Pick your path. Each takes about 2 minutes.
 /plugin install x-agent-kit@x-agent-kit
 ```
 
-You get 9 skills, 5 agents, 4 slash commands and the MCP server. Claude Code asks for your X keys and stores them in your keychain. Dry run is on by default. Then:
+You get 9 skills, 5 agents, 5 slash commands and the MCP server. Claude Code asks for your X keys and stores them in your keychain. Dry run is on by default. Then:
 
 ```
 /x-agent-kit:thread README.md        # README → validated launch thread
 /x-agent-kit:announce v1.2.0         # release notes → announcement
 /x-agent-kit:plan-week               # a week of build-in-public posts, scheduled
 /x-agent-kit:launch                  # X + HN + Reddit + LinkedIn launch plan
+/x-agent-kit:autopilot               # set up daily auto-posting for this repo
 ```
 
 ### B. Any AI tool: MCP server (Cursor, VS Code, Codex, Gemini CLI, Windsurf, Claude Desktop…)
@@ -258,6 +289,14 @@ posts:
 
 The [scheduled workflow](examples/workflows/scheduled-posts.yml) posts due items every 30 minutes and commits `status: posted` with the live URLs back to the file.
 
+### 🌐 Cross-posting to Bluesky and LinkedIn
+
+Add `also: [bluesky, linkedin]` to a queue item (or to the autopilot config). After the X post succeeds, it goes to Bluesky (as a thread, with clickable links) and LinkedIn (a thread becomes one post). If one network fails, the others still post, and each result is recorded in the queue.
+
+### 📊 Weekly report
+
+`x-report` (or `mode: report` in the Action) fetches last week's metrics, ranks your posts, breaks results down by content kind, opens an optional GitHub issue, and updates the autopilot's weights so it picks more of what works.
+
 ### ⌨️ CLI
 
 ```bash
@@ -327,13 +366,14 @@ x-agent-kit/
 ├── .claude-plugin/        plugin.json + marketplace.json (Claude Code)
 ├── skills/                9 Agent Skills (SKILL.md)
 ├── agents/                5 subagents
-├── commands/              4 slash commands
+├── commands/              5 slash commands
 ├── server/                bundled MCP server + CLI (zero install)
 ├── src/                   TypeScript source: X client, splitter, queue, MCP, CLI
-├── python/x_agent_kit/    validator, reach scorer, x-draft agent
+├── python/x_agent_kit/    validator, reach scorer, x-draft agent, autopilot + report
 ├── integrations/          20+ tool guides, tool schemas, llm_bridge.py
 ├── examples/              drop-in workflows, queue, thread drafts
-├── action.yml             GitHub Action (release · queue · post · validate)
+├── x-agent-kit.yml        autopilot config (this repo dogfoods it)
+├── action.yml             GitHub Action (autopilot · queue · release · post · validate · report)
 └── AGENTS.md              instructions for any AI coding agent
 ```
 
@@ -343,7 +383,9 @@ x-agent-kit/
 
 - [ ] Image and video uploads in posts
 - [ ] Polls
-- [ ] Bluesky, LinkedIn and Mastodon adapters (same queue, more networks)
+- [x] Daily autopilot with weekly learning
+- [x] Bluesky and LinkedIn cross-posting
+- [ ] Mastodon and Threads adapters
 - [ ] Best-time-to-post analyzer from your own metrics
 - [ ] Remote (HTTP) MCP server for ChatGPT connectors
 - [ ] Publish to npm and PyPI
