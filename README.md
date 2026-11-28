@@ -13,7 +13,7 @@ It turns your commits, releases, notes and LinkedIn posts into hooked, validated
 <a href="https://github.com/karthikrshet/x-agent-kit/actions/workflows/ci.yml"><img src="https://github.com/karthikrshet/x-agent-kit/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
 <a href="https://github.com/karthikrshet/x-agent-kit/actions/workflows/codeql.yml"><img src="https://github.com/karthikrshet/x-agent-kit/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"/></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-black" alt="MIT license"/></a>
-<img src="https://img.shields.io/badge/version-0.3.0-1d9bf0" alt="version 0.3.0"/>
+<img src="https://img.shields.io/badge/version-1.0.0-1d9bf0" alt="version 1.0.0"/>
 <a href="https://github.com/karthikrshet/x-agent-kit/stargazers"><img src="https://img.shields.io/github/stars/karthikrshet/x-agent-kit?style=flat&color=f5a623" alt="GitHub stars"/></a>
 <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2ea44f" alt="PRs welcome"/></a>
 </p>

@@ -1,6 +1,6 @@
 {
   "name": "x-agent-kit",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "X agents and X (Twitter) automation for builders: AI agents, MCP server, daily autopilot, validator and GitHub Action. Hooked posts for basic and Premium accounts from Claude, Cursor, Copilot, Codex, Gemini, Kimi or any LLM.",
   "type": "module",
   "license": "MIT",

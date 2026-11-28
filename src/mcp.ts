@@ -18,7 +18,7 @@ z.config({ jitless: true });
 const client = new XClient(configFromEnv());
 const QUEUE = process.env.X_QUEUE_FILE ?? "x-queue.yaml";
 
-const server = new McpServer({ name: "x-agent-kit", version: "0.3.0" });
+const server = new McpServer({ name: "x-agent-kit", version: "1.0.0" });
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 const ok = (data: unknown): ToolResult => ({

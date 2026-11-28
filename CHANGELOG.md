@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
-## [Unreleased]
+## [1.0.0] - 2026-11-28
+
+First stable release. The GitHub Action is available as `karthikrshet/x-agent-kit@v1`.
 
 ### Added
 - **Daily autopilot** (`x-autopilot init|plan|run`, Action `mode: autopilot`): gathers commits, releases, merged PRs, good first issues, inbox notes, LinkedIn exports, RSS/Atom feeds and evergreen tips; writes with any LLM or templates; validates and scores; schedules into daily slots; `auto` or `review` (PR) mode; never reuses material
@@ -28,7 +30,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Fixed
 - Python validator works with setuptools releases that no longer ship `pkg_resources`, on Python 3.10 to 3.13
 
-## [0.2.0] - 2026-11-28
+## [0.2.0] - 2026-11-28 (unreleased milestone)
 
 ### Added
 - **Python package** `x-agent-kit`: `x-validate` linter (posts, threads, `x-queue.yaml`) with text/JSON/GitHub-annotation output, `x-validate score` algorithm-aware reach score, and `x-draft` drafting agent with validator-in-the-loop self-correction
@@ -53,3 +55,5 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 - MCP server with 12 X tools, CLI, YAML post queue, release-post formatter, GitHub Action (`release`, `queue`, `post`), 5 Claude Skills
+
+[1.0.0]: https://github.com/karthikrshet/x-agent-kit/releases/tag/v1.0.0

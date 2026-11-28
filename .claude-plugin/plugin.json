@@ -1,7 +1,7 @@
 {
   "name": "x-agent-kit",
   "displayName": "X Agent Kit",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "X agents and X automation for builders: daily autopilot, 13 skills, 8 agents, 6 slash commands and an MCP server with 9 growth prompts for any model. Hooked posts for basic and Premium accounts, validated, scheduled and cross-posted to Bluesky/LinkedIn.",
   "author": {
     "name": "Karthik Rajesh Shet",
