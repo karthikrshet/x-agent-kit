@@ -19,10 +19,15 @@ def ensure_pkg_resources() -> None:
     except Exception:
         pass
 
-    from importlib import resources
+    import importlib.util
+    from pathlib import Path
 
     def resource_string(package: str, name: str) -> bytes:
-        return resources.files(package).joinpath(name).read_bytes()
+        # `package` may be a module name (e.g. "twitter_text.regexp.emoji"); resolve its folder
+        # from the module's file, which works on every Python version.
+        mod = sys.modules.get(package)
+        origin = getattr(mod, "__file__", None) or importlib.util.find_spec(package).origin
+        return (Path(origin).parent / name).read_bytes()
 
     shim = types.ModuleType("pkg_resources")
     shim.resource_string = resource_string  # type: ignore[attr-defined]
