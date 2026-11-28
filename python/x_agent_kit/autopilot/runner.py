@@ -112,6 +112,13 @@ def summary_markdown(res: Result) -> str:
 
 
 STARTER = """# x-agent-kit configuration. Docs: https://github.com/karthikrshet/x-agent-kit/blob/main/docs/autopilot.md
+account:                  # who you are on X: every writer uses this to stay on-brand
+  niche: "open-source developer tools"
+  audience: "developers who build with AI"
+  offer: "try the project and star it on GitHub"
+  goals: ["GitHub stars", "contributors"]
+  topics: ["releases", "lessons learned", "how-tos"]
+  avoid: ["politics"]
 autopilot:
   enabled: true
   mode: review            # review: open a PR with the day's drafts · auto: post without asking
@@ -120,6 +127,7 @@ autopilot:
   posts_per_day: 2
   post_times: ["09:30", "19:00"]
   min_score: 55           # drafts below this reach score are rewritten or dropped
+  banned_words: []        # brand safety: never post these
   voice: "friendly, specific, developer to developer"
   # link: https://github.com/you/your-project
   # also: [bluesky, linkedin]   # cross-post (needs their secrets)
