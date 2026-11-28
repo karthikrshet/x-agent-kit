@@ -6,6 +6,7 @@ Examples:
   x-validate text "Shipping v1 today 🚀"
   x-validate thread examples/launch-thread.md
   cat draft.md | x-validate thread -
+  x-validate score "I cut CI from 14 min to 3 with one cache key. What's your slowest step?"
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import sys
 from datetime import datetime, timezone
 
 from . import __version__
+from .scoring import score_post, score_thread
 from .validator import Issue, Report, validate_queue_file, validate_text, validate_thread, weighted_length
 
 
@@ -68,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
     th = sub.add_parser("thread", help="Validate a thread file ('---' separates posts); '-' reads stdin")
     th.add_argument("path")
 
+    sc = sub.add_parser("score", help="Heuristic reach score (0-100) for a post, or a thread with --thread FILE")
+    sc.add_argument("text", nargs="*")
+    sc.add_argument("--thread", metavar="FILE", help="Score a thread file instead ('-' for stdin)")
+
     args = p.parse_args(argv)
     ok = True
 
@@ -95,6 +101,18 @@ def main(argv: list[str] | None = None) -> int:
         report.extend(validate_thread(_read(args.path), args.max_length))
         _print(report, args.format, None if args.path == "-" else args.path, args.strict)
         ok = report.ok(args.strict)
+
+    elif args.cmd == "score":
+        s = score_thread(_read(args.thread)) if args.thread else score_post(" ".join(args.text))
+        if args.format == "json":
+            print(json.dumps({"total": s.total, "grade": s.grade, "breakdown": s.breakdown, "tips": s.tips}, indent=2))
+        else:
+            print(f"Reach score: {s.total}/100 (grade {s.grade})")
+            for k, v in s.breakdown.items():
+                print(f"  {k:<13} {v}")
+            for tip in s.tips:
+                print(f"  → {tip}")
+        ok = True
 
     return 0 if ok else 1
 

@@ -1,5 +1,6 @@
 """x-agent-kit for Python: validate X (Twitter) posts, threads and post queues."""
 
+from .scoring import Score, score_post, score_thread
 from .validator import (
     Issue,
     Report,
@@ -11,6 +12,9 @@ from .validator import (
 )
 
 __all__ = [
+    "Score",
+    "score_post",
+    "score_thread",
     "Issue",
     "Report",
     "weighted_length",
