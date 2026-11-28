@@ -1,21 +1,41 @@
 # Contributing
 
-Thanks for helping out! 🙌
+Thanks for helping make x-agent-kit better! 🙌 All contributions are welcome: code, docs, skills, integration guides, bug reports.
 
-1. Fork the repo and create a branch: `git checkout -b feat/my-idea`
-2. `npm install`, make your change, and add a test in `src/*.test.ts`
-3. Make sure `npm run typecheck && npm test` pass
-4. Test against X with `X_DRY_RUN=true` first. Never commit real keys.
-5. Open a PR describing what changed and why
+## Setup
 
-## Good first issues
+```bash
+git clone https://github.com/karthikrshet/x-agent-kit && cd x-agent-kit
+npm ci
+pip install -e ".[dev]"
+```
 
-- Media upload support (`x_post` with images)
-- `--at "tomorrow 9am"` natural-language times in the CLI
-- Bluesky / LinkedIn / Mastodon adapters behind the same interface
-- More skills (e.g. `x-launch-day` for Product Hunt / Show HN coordination)
+## Before you open a PR
+
+```bash
+npm run typecheck && npm test        # TypeScript + MCP end-to-end tests
+python -m pytest -q                  # Python validator, scoring, agent
+npm run bundle                       # if you changed src/ (CI checks server/ is fresh)
+npm run export-tools                 # if you changed a tool's schema
+```
+
+Test against X only with `X_DRY_RUN=true` first. Never commit keys or `.env`.
+
+## Ways to contribute
+
+| Area | Where | Ideas |
+|---|---|---|
+| Skills | `skills/<name>/SKILL.md` | x-launch-day, x-polls, x-spaces-prep |
+| Agents | `agents/<name>.md` | weekly-report agent, competitor-watch agent |
+| Integrations | `integrations/<tool>.md` | Aider, JetBrains AI, Amazon Bedrock, Qwen |
+| Core | `src/` | media uploads, polls, Bluesky/LinkedIn/Mastodon adapters |
+| Validator | `python/x_agent_kit/` | more lint rules, better scoring signals |
+
+Good first issues are labeled [`good first issue`](https://github.com/karthikrshet/x-agent-kit/labels/good%20first%20issue).
 
 ## Ground rules
 
-- Keep it within X's automation rules. PRs adding mass follow/like/DM or auto-reply-to-strangers features won't be merged.
-- New MCP tools that post must respect dry-run mode and length validation.
+- Stay within X's automation rules. PRs adding mass follow/like/DM or auto-reply-to-strangers features won't be merged.
+- Anything that posts must respect dry-run mode and length validation, and have a test.
+- Use conventional commits: `feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`.
+- By contributing, you agree your work is licensed under the [MIT License](LICENSE).
