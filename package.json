@@ -42,7 +42,7 @@
     "dev:cli": "tsx src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "bundle": "esbuild --bundle --platform=node --format=esm --target=node18 --minify-syntax --log-level=warning --alias:punycode=punycode/ --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\" src/mcp.ts --outfile=server/x-agent-kit-mcp.mjs && esbuild --bundle --platform=node --format=esm --target=node18 --minify-syntax --log-level=warning --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\" src/cli.ts --outfile=server/x-agent-kit.mjs",
+    "bundle": "node scripts/bundle.mjs",
     "export-tools": "node scripts/export-tools.mjs"
   },
   "dependencies": {
