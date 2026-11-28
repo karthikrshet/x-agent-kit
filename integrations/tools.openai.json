@@ -203,6 +203,17 @@
           },
           "id": {
             "type": "string"
+          },
+          "also": {
+            "description": "Also cross-post to these networks",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "bluesky",
+                "linkedin"
+              ]
+            }
           }
         },
         "required": [

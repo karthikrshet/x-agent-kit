@@ -44919,7 +44919,7 @@ function addToQueue(path, item) {
   let q = loadQueue(path), id = item.id ?? randomUUID().slice(0, 8);
   if (q.posts.some((p) => p.id === id)) throw new Error(`Queue already has an item with id "${id}"`);
   let entry = { id, at: item.at, text: item.text, thread: item.thread, status: "pending" };
-  return q.posts.push(entry), q.posts.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), saveQueue(path, q), entry;
+  return item.also?.length && (entry.also = item.also), q.posts.push(entry), q.posts.sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), saveQueue(path, q), entry;
 }
 
 // src/release.ts
@@ -45053,11 +45053,12 @@ server.registerTool(
       text: external_exports.string(),
       at: external_exports.string().describe("ISO 8601 time with offset, e.g. 2026-12-01T09:30:00+05:30"),
       thread: external_exports.boolean().optional(),
-      id: external_exports.string().optional()
+      id: external_exports.string().optional(),
+      also: external_exports.array(external_exports.enum(["bluesky", "linkedin"])).optional().describe("Also cross-post to these networks")
     }
   },
   safe(
-    ({ text, at, thread, id }) => addToQueue(QUEUE, { text, at, thread, id })
+    ({ text, at, thread, id, also }) => addToQueue(QUEUE, { text, at, thread, id, also })
   )
 );
 server.registerTool(
