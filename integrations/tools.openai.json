@@ -1,0 +1,273 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "x_whoami",
+      "description": "Return the authenticated X account. (DRY RUN: nothing is actually posted)",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_count",
+      "description": "Count a draft's weighted length the way X does (URLs=23, emoji=2). Use before posting.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_preview_thread",
+      "description": "Split long text into thread posts WITHOUT posting. Use '---' on its own line to force a break. Always show this preview to the user before x_post_thread.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "numbering": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_post",
+      "description": "Publish a single post to X. Only call after the user approved the exact text. (DRY RUN: nothing is actually posted)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "reply_to": {
+            "type": "string",
+            "description": "Post ID to reply to"
+          },
+          "quote": {
+            "type": "string",
+            "description": "Post ID to quote"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_post_thread",
+      "description": "Publish a thread. Pass either `posts` (already split) or `text` (auto-split). Only after user approval. (DRY RUN: nothing is actually posted)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "numbering": {
+            "type": "boolean"
+          },
+          "reply_to": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_delete",
+      "description": "Delete one of your posts by ID. (DRY RUN: nothing is actually posted)",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_search_recent",
+      "description": "Search posts from the last 7 days (X API search syntax, e.g. '\"my-repo\" -is:retweet').",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_mentions",
+      "description": "Fetch recent mentions of the authenticated account (for drafting replies; never auto-reply).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_metrics",
+      "description": "Get public metrics (likes, reposts, replies, impressions where available) for post IDs.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_queue_add",
+      "description": "Schedule a post in the git-friendly queue file (x-queue.yaml). The GitHub Action publishes due items.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "description": "ISO 8601 time with offset, e.g. 2026-12-01T09:30:00+05:30"
+          },
+          "thread": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_queue_list",
+      "description": "List scheduled posts in x-queue.yaml.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "x_release_post",
+      "description": "Draft an announcement post from GitHub release notes (does not post).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "owner/name"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Release notes markdown"
+          },
+          "template": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "tag",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

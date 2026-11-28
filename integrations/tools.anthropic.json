@@ -1,0 +1,237 @@
+[
+  {
+    "name": "x_whoami",
+    "description": "Return the authenticated X account. (DRY RUN: nothing is actually posted)",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "x_count",
+    "description": "Count a draft's weighted length the way X does (URLs=23, emoji=2). Use before posting.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_preview_thread",
+    "description": "Split long text into thread posts WITHOUT posting. Use '---' on its own line to force a break. Always show this preview to the user before x_post_thread.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "numbering": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_post",
+    "description": "Publish a single post to X. Only call after the user approved the exact text. (DRY RUN: nothing is actually posted)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "reply_to": {
+          "type": "string",
+          "description": "Post ID to reply to"
+        },
+        "quote": {
+          "type": "string",
+          "description": "Post ID to quote"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_post_thread",
+    "description": "Publish a thread. Pass either `posts` (already split) or `text` (auto-split). Only after user approval. (DRY RUN: nothing is actually posted)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "posts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "type": "string"
+        },
+        "numbering": {
+          "type": "boolean"
+        },
+        "reply_to": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_delete",
+    "description": "Delete one of your posts by ID. (DRY RUN: nothing is actually posted)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_search_recent",
+    "description": "Search posts from the last 7 days (X API search syntax, e.g. '\"my-repo\" -is:retweet').",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_mentions",
+    "description": "Fetch recent mentions of the authenticated account (for drafting replies; never auto-reply).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_metrics",
+    "description": "Get public metrics (likes, reposts, replies, impressions where available) for post IDs.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "ids"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_queue_add",
+    "description": "Schedule a post in the git-friendly queue file (x-queue.yaml). The GitHub Action publishes due items.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "description": "ISO 8601 time with offset, e.g. 2026-12-01T09:30:00+05:30"
+        },
+        "thread": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "x_queue_list",
+    "description": "List scheduled posts in x-queue.yaml.",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "x_release_post",
+    "description": "Draft an announcement post from GitHub release notes (does not post).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": "string",
+          "description": "owner/name"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Release notes markdown"
+        },
+        "template": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo",
+        "tag",
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  }
+]
