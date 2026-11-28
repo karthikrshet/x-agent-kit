@@ -1,0 +1,87 @@
+"""Autopilot configuration, read from x-agent-kit.yml (the `autopilot:` section)."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
+
+
+@dataclass
+class Sources:
+    git: bool = True
+    github: bool = True
+    inbox: str | None = "content/inbox"
+    linkedin_export: str | None = None
+    feeds: list[str] = field(default_factory=list)
+    evergreen: list[str] = field(default_factory=list)
+
+
+@dataclass
+class LLMConfig:
+    provider: str = "anthropic"
+    model: str | None = None
+    base_url: str | None = None
+
+
+@dataclass
+class Config:
+    enabled: bool = True
+    mode: str = "review"  # review: open a PR with drafts | auto: schedule them directly
+    timezone: str = "UTC"
+    posts_per_day: int = 2
+    post_times: list[str] = field(default_factory=lambda: ["09:30", "19:00"])
+    min_score: int = 55
+    max_length: int = 280
+    also: list[str] = field(default_factory=list)  # cross-post: bluesky, linkedin
+    voice: str = "friendly, specific, developer to developer"
+    project: str | None = None  # display name; defaults to the repo name
+    link: str | None = None  # project URL for posts
+    queue_file: str = "x-queue.yaml"
+    state_file: str = ".x-agent-kit/state.json"
+    sources: Sources = field(default_factory=Sources)
+    llm: LLMConfig = field(default_factory=LLMConfig)
+
+    def validate(self) -> list[str]:
+        errors = []
+        if self.mode not in {"review", "auto"}:
+            errors.append(f"autopilot.mode must be 'review' or 'auto', not {self.mode!r}")
+        if not 1 <= self.posts_per_day <= 8:
+            errors.append("autopilot.posts_per_day must be between 1 and 8 (X down-ranks bursts)")
+        bad = [t for t in self.post_times if not TIME_RE.match(str(t))]
+        if bad:
+            errors.append(f"autopilot.post_times must be HH:MM, got {bad}")
+        if len(self.post_times) < self.posts_per_day:
+            errors.append("autopilot.post_times needs at least posts_per_day entries")
+        unknown = set(self.also) - {"bluesky", "linkedin"}
+        if unknown:
+            errors.append(f"autopilot.also supports bluesky and linkedin, not {sorted(unknown)}")
+        try:
+            from zoneinfo import ZoneInfo
+
+            ZoneInfo(self.timezone)
+        except Exception:
+            errors.append(f"autopilot.timezone {self.timezone!r} is not a valid IANA timezone")
+        return errors
+
+
+def _merge(cls, data: dict[str, Any] | None):
+    data = data or {}
+    known = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+    return cls(**known)
+
+
+def load_config(path: str | Path = "x-agent-kit.yml") -> Config:
+    p = Path(path)
+    raw = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
+    section = (raw or {}).get("autopilot", raw or {}) or {}
+    cfg = _merge(Config, {k: v for k, v in section.items() if k not in {"sources", "llm"}})
+    cfg.sources = _merge(Sources, section.get("sources"))
+    cfg.llm = _merge(LLMConfig, section.get("llm"))
+    cfg.post_times = [str(t) for t in cfg.post_times]
+    return cfg
