@@ -1,0 +1,17 @@
+# Lints x-queue.yaml on every PR and annotates problems inline.
+# Copy into your repo with `uses: karthikrshet/x-agent-kit@v1`.
+name: Validate X queue
+on:
+  pull_request:
+    paths: ["x-queue.yaml", "examples/x-queue.yaml"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          mode: validate
+          queue-file: examples/x-queue.yaml
+          strict: "true"
