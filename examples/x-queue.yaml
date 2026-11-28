@@ -1,0 +1,21 @@
+posts:
+  - id: launch
+    at: 2026-12-01T09:30:00+05:30
+    text: "Shipping x-agent-kit today: open-source X automation for builders (MCP server + GitHub Action + Claude Skills). https://github.com/karthikrshet/x-agent-kit"
+  - id: how-to-action
+    at: 2026-12-03T19:00:00+05:30
+    thread: true
+    text: |
+      Auto-announce every GitHub release on X with 10 lines of YAML.
+
+      ---
+
+      1. Create an X developer app with Read and Write permissions and generate your access token and secret.
+
+      ---
+
+      2. Add X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN and X_ACCESS_SECRET as repo secrets.
+
+      ---
+
+      3. Add a workflow with `uses: karthikrshet/x-agent-kit@v1` and `mode: release`. Done. Full guide: https://github.com/karthikrshet/x-agent-kit

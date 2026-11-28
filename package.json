@@ -1,0 +1,40 @@
+{
+  "name": "x-agent-kit",
+  "version": "0.1.0",
+  "description": "Open-source X (Twitter) automation for builders: MCP server for Claude, Claude Skills, CLI, post queue and a GitHub Action that announces your releases.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Karthik Rajesh Shet (https://github.com/karthikrshet)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/karthikrshet/x-agent-kit"
+  },
+  "keywords": ["twitter", "x", "mcp", "claude", "agent", "automation", "github-action", "open-source"],
+  "bin": {
+    "x-agent-kit": "dist/cli.js",
+    "x-agent-kit-mcp": "dist/mcp.js"
+  },
+  "files": ["dist", "skills", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev:mcp": "tsx src/mcp.ts",
+    "dev:cli": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "twitter-api-v2": "^1.31.0",
+    "twitter-text": "^3.1.0",
+    "yaml": "^2.6.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/twitter-text": "^3.1.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

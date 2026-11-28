@@ -1,0 +1,22 @@
+# Dogfooding: x-agent-kit announces its own releases on X.
+# Copy this file into your own repo, swapping `uses: ./` for
+# `uses: karthikrshet/x-agent-kit@v1`.
+name: Announce release on X
+on:
+  release:
+    types: [published]
+
+jobs:
+  announce:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          mode: release
+          template: "🚀 {name} {tag} is out!\n\n{highlights}\n\n{url}"
+          x-api-key: ${{ secrets.X_API_KEY }}
+          x-api-secret: ${{ secrets.X_API_SECRET }}
+          x-access-token: ${{ secrets.X_ACCESS_TOKEN }}
+          x-access-secret: ${{ secrets.X_ACCESS_SECRET }}

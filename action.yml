@@ -1,0 +1,107 @@
+name: "X Agent Kit"
+description: "Post to X (Twitter) from GitHub: announce releases automatically or publish a scheduled post queue."
+author: "karthikrshet"
+branding:
+  icon: "send"
+  color: "gray-dark"
+
+inputs:
+  mode:
+    description: "release | queue | post"
+    required: true
+    default: "release"
+  text:
+    description: "Text to post (mode: post)"
+    required: false
+  template:
+    description: "Release post template. Placeholders: {repo} {name} {tag} {url} {highlights}"
+    required: false
+    default: ""
+  queue-file:
+    description: "Queue file path (mode: queue)"
+    required: false
+    default: "x-queue.yaml"
+  dry-run:
+    description: "Print instead of posting"
+    required: false
+    default: "false"
+  x-api-key:
+    description: "X API key (consumer key)"
+    required: true
+  x-api-secret:
+    description: "X API secret (consumer secret)"
+    required: true
+  x-access-token:
+    description: "X access token (user context, Read and Write)"
+    required: true
+  x-access-secret:
+    description: "X access token secret"
+    required: true
+
+outputs:
+  urls:
+    description: "URLs of published posts"
+    value: ${{ steps.run.outputs.urls }}
+  text:
+    description: "The generated release post text"
+    value: ${{ steps.run.outputs.text }}
+  posted_count:
+    description: "Number of queue items posted (mode: queue)"
+    value: ${{ steps.run.outputs.posted_count }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Build x-agent-kit
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund --loglevel=error && npm run build --silent
+
+    - name: Run
+      id: run
+      shell: bash
+      env:
+        # Everything user-controlled goes through env vars, never inline
+        # expressions, to avoid shell injection from release notes or text.
+        X_API_KEY: ${{ inputs.x-api-key }}
+        X_API_SECRET: ${{ inputs.x-api-secret }}
+        X_ACCESS_TOKEN: ${{ inputs.x-access-token }}
+        X_ACCESS_SECRET: ${{ inputs.x-access-secret }}
+        X_DRY_RUN: ${{ inputs.dry-run }}
+        MODE: ${{ inputs.mode }}
+        INPUT_TEXT: ${{ inputs.text }}
+        TEMPLATE: ${{ inputs.template }}
+        QUEUE_FILE: ${{ inputs.queue-file }}
+        REL_REPO: ${{ github.repository }}
+        REL_TAG: ${{ github.event.release.tag_name }}
+        REL_NAME: ${{ github.event.release.name }}
+        REL_URL: ${{ github.event.release.html_url }}
+        REL_BODY: ${{ github.event.release.body }}
+        KIT: ${{ github.action_path }}/dist/cli.js
+      run: |
+        set -euo pipefail
+        case "$MODE" in
+          release)
+            if [ -z "$REL_TAG" ]; then
+              echo "::error::mode=release needs a 'release' event (on: release: types: [published])"; exit 1
+            fi
+            printf '%s' "$REL_BODY" > "$RUNNER_TEMP/release-notes.md"
+            node "$KIT" release --repo "$REL_REPO" --tag "$REL_TAG" --name "$REL_NAME" \
+              --url "$REL_URL" --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --template "$TEMPLATE" --post
+            ;;
+          queue)
+            node "$KIT" queue run --queue "$QUEUE_FILE"
+            ;;
+          post)
+            if [ -z "$INPUT_TEXT" ]; then echo "::error::mode=post needs 'text'"; exit 1; fi
+            node "$KIT" post "$INPUT_TEXT"
+            ;;
+          *)
+            echo "::error::Unknown mode '$MODE' (use release | queue | post)"; exit 1
+            ;;
+        esac

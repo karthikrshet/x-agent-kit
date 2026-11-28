@@ -1,0 +1,44 @@
+# Publishes due posts from x-queue.yaml and commits their status back.
+# Enable by adding the X_* secrets and creating x-queue.yaml at the repo root.
+name: Scheduled X posts
+on:
+  schedule:
+    - cron: "*/30 * * * *" # every 30 minutes (GitHub may delay runs a little)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-queue
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if no queue
+        id: check
+        run: |
+          if [ -f x-queue.yaml ]; then echo "has_queue=true" >> "$GITHUB_OUTPUT"; else echo "has_queue=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: ./
+        if: steps.check.outputs.has_queue == 'true'
+        id: x
+        with:
+          mode: queue
+          queue-file: x-queue.yaml
+          x-api-key: ${{ secrets.X_API_KEY }}
+          x-api-secret: ${{ secrets.X_API_SECRET }}
+          x-access-token: ${{ secrets.X_ACCESS_TOKEN }}
+          x-access-secret: ${{ secrets.X_ACCESS_SECRET }}
+      - name: Commit queue status
+        if: always() && steps.check.outputs.has_queue == 'true'
+        run: |
+          if ! git diff --quiet -- x-queue.yaml; then
+            git config user.name "x-agent-kit[bot]"
+            git config user.email "x-agent-kit@users.noreply.github.com"
+            git add x-queue.yaml
+            git commit -m "chore(x): update post queue status [skip ci]"
+            git push
+          fi
