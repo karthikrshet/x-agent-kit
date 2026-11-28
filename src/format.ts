@@ -25,6 +25,11 @@ const WEAK_OPENER_RE = /^(excited to|thrilled to|so,|just wanted to|check out|a 
 const BAIT_RE = /(follow for follow|f4f|like for like|rt (if|to win)|retweet (if|to win))/i;
 const QUESTION_RE = /\?\s*$|\b(what do you think|which one|how do you|what's your|tell me)\b/i;
 
+/** Brand-safety words from X_BANNED_WORDS (comma-separated). */
+export function bannedFromEnv(env = process.env): string[] {
+  return (env.X_BANNED_WORDS ?? "").split(",").map((w) => w.trim()).filter(Boolean);
+}
+
 /** Clean up whitespace without touching the author's words. */
 export function tidy(text: string): string {
   return text
@@ -40,7 +45,7 @@ export function tidy(text: string): string {
  * - premium: one long post (up to 25,000), unless a thread is asked for
  * and report anything the ranking punishes.
  */
-export function formatPost(input: string, tier: Tier = "basic", format: Format = "auto"): FormattedPost {
+export function formatPost(input: string, tier: Tier = "basic", format: Format = "auto", banned: string[] = bannedFromEnv()): FormattedPost {
   const text = tidy(input);
   const limit = LIMITS[tier];
   const checks: FormatCheck[] = [];
@@ -83,6 +88,12 @@ export function formatPost(input: string, tier: Tier = "basic", format: Format =
     checks.push({ level: "warning", message: "Link in the first post: move it to the last post." });
   if (shape !== "thread" && URL_RE.test(text))
     checks.push({ level: "tip", message: "Outbound links tend to reduce reach: consider putting the link in a first reply." });
+  if (URL_RE.test(all))
+    checks.push({ level: "tip", message: "Via the X API, a post with a link costs $0.20 instead of $0.015 (pay-per-use pricing, Nov 2026)." });
+  for (const w of banned) {
+    if (w && new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(all))
+      checks.push({ level: "error", message: `Contains "${w}" from your banned words list.` });
+  }
 
   // Hygiene
   const tags = all.match(HASHTAG_RE)?.length ?? 0;
