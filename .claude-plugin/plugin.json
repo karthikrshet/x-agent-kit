@@ -2,7 +2,7 @@
   "name": "x-agent-kit",
   "displayName": "X Agent Kit",
   "version": "0.3.0",
-  "description": "Grow your open-source project on X: daily autopilot, 9 skills, 5 agents, 5 slash commands and an MCP server. Draft, validate, schedule, cross-post to Bluesky/LinkedIn, with human approval when you want it.",
+  "description": "Grow your open-source project on X: daily autopilot, 11 skills, 7 agents, 6 slash commands and an MCP server with growth prompts for any model. Hooked posts for basic and Premium accounts, validated, scheduled and cross-posted to Bluesky/LinkedIn.",
   "author": {
     "name": "Karthik Rajesh Shet",
     "url": "https://github.com/karthikrshet"

@@ -4,12 +4,13 @@ Instructions for AI coding agents (Codex, Cursor, Copilot, Gemini CLI, Kimi, Cla
 
 ## Using x-agent-kit to post on X
 
-- Tools: the MCP server at `server/x-agent-kit-mcp.mjs` exposes 12 `x_*` tools. Without MCP, use the CLI: `node server/x-agent-kit.mjs --help`.
+- Tools: the MCP server at `server/x-agent-kit-mcp.mjs` exposes 13 `x_*` tools, 7 growth prompts (`x_viral_post`, `x_thread`, `x_premium_long_post`, `x_rewrite`, `x_repurpose_linkedin`, `x_reply`, `x_system_prompt`) and the skills as `x-agent-kit://skills/*` resources. Without MCP, use the CLI: `node server/x-agent-kit.mjs --help`.
+- Account tier: `X_ACCOUNT_TIER=basic` (280 per post, threads) or `premium` (long posts up to 25,000; the feed shows ~280 before "Show more"). Use `x_format_post` to shape posts for the tier.
 - **Always preview before posting** (`x_preview_thread`, `x_count`, or `x-validate`). Show the user the exact text and wait for approval.
 - Default to `X_DRY_RUN=true` until the user says to post for real.
 - Never post duplicates, auto-reply to strangers, or automate likes, follows or DMs (X automation rules).
 - Daily posting: `x-autopilot plan` previews and `x-autopilot run` schedules, driven by `x-agent-kit.yml` (see `docs/autopilot.md`). Prefer `mode: review` unless the user explicitly wants auto-posting.
-- Writing know-how lives in `skills/*/SKILL.md` (threads, hooks, algorithm, releases, replies, calendar, analytics, repurposing, profile). Read the relevant one before drafting.
+- Writing know-how lives in `skills/*/SKILL.md` (post formatting, Premium long-form, threads, hooks, algorithm, releases, replies, calendar, analytics, repurposing, profile); `prompts/x-growth-system-prompt.md` is the same know-how for any LLM. Read the relevant one before drafting.
 
 ## Working on this codebase
 
