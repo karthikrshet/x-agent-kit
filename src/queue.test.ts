@@ -57,3 +57,24 @@ describe("queue cross-posting", () => {
     expect(res.posted[0].also_urls).toEqual({ bluesky: "https://bluesky.example/dry-run", linkedin: "https://linkedin.example/dry-run" });
   });
 });
+
+describe("thread fallback", () => {
+  it("reports posted and remaining posts when X refuses partway", async () => {
+    const { ThreadError } = await import("./client.js");
+    const c = new XClient({ dryRun: true });
+    let n = 0;
+    (c as any).post = async (t: string) => {
+      if (++n === 2) throw new Error("403 reply not allowed");
+      return { id: "1", text: t, url: "https://x.com/me/status/1" };
+    };
+    await expect(c.thread(["a", "b", "c"])).rejects.toBeInstanceOf(ThreadError);
+    n = 0;
+    try {
+      await c.thread(["a", "b", "c"]);
+    } catch (e: any) {
+      expect(e.posted).toHaveLength(1);
+      expect(e.remaining).toEqual(["b", "c"]);
+      expect(e.message).toMatch(/Paste the remaining 2/);
+    }
+  });
+});

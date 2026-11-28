@@ -40,3 +40,13 @@ describe("formatPost", () => {
     expect(cutAtFold("short")).toBe("short");
   });
 });
+
+describe("format extras", () => {
+  it("flags banned words as whole words and notes the link cost", () => {
+    const r = formatPost("Our crypto-free launch https://x.y. Which part matters most?", "basic", "auto", ["crypto", "free launch"]);
+    expect(r.checks.some((c) => /"crypto"/.test(c.message))).toBe(true);
+    expect(r.checks.some((c) => /\$0\.20/.test(c.message))).toBe(true);
+    const ok = formatPost("Cryptography tips. What do you use?", "basic", "auto", ["crypto"]);
+    expect(ok.checks.some((c) => /banned/.test(c.message))).toBe(false);
+  });
+});

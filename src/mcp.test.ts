@@ -26,7 +26,7 @@ describe("MCP server", () => {
   it("serves the growth playbook as prompts and resources to any MCP client", async () => {
     const { prompts } = await client.listPrompts();
     const names = prompts.map((p) => p.name);
-    for (const n of ["x_system_prompt", "x_viral_post", "x_thread", "x_premium_long_post", "x_rewrite", "x_repurpose_linkedin", "x_reply"]) expect(names).toContain(n);
+    for (const n of ["x_system_prompt", "x_viral_post", "x_thread", "x_premium_long_post", "x_rewrite", "x_repurpose_linkedin", "x_reply", "x_quote", "x_dm_cta"]) expect(names).toContain(n);
     const p = await client.getPrompt({ name: "x_viral_post", arguments: { topic: "We shipped dark mode", tier: "premium" } });
     const t = (p.messages[0].content as any).text as string;
     expect(t).toContain("PREMIUM");
