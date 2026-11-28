@@ -11,6 +11,7 @@ weight in the state file, so the autopilot picks more of what works.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import re
@@ -82,6 +83,22 @@ def collect(queue: dict, days: int, now: datetime, fetch: Callable[[list[str]], 
     return stats
 
 
+def from_manual_csv(path: str | Path) -> list[PostStat]:
+    """Metrics you read off X's analytics screen, one row per post.
+
+    Columns (header names, any order; missing ones count as 0):
+    url, kind, text, impressions, likes, reposts, replies, quotes, bookmarks
+    """
+    out = []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        for i, row in enumerate(csv.DictReader(f), start=1):
+            n = lambda k: int(float((row.get(k) or "0").replace(",", "") or 0))  # noqa: E731
+            m = ID_RE.search(row.get("url") or "")
+            out.append(PostStat(m.group(1) if m else f"row{i}", (row.get("kind") or "manual").strip(), row.get("text") or "", row.get("url") or "",
+                                n("likes"), n("reposts"), n("replies"), n("quotes"), n("bookmarks"), n("impressions") if row.get("impressions") else None))
+    return out
+
+
 def learn(stats: list[PostStat], weights: dict[str, float]) -> dict[str, float]:
     """Move each kind's weight 30% of the way toward (its median / overall median), within 0.5-2.0."""
     if len(stats) < 3:
@@ -128,11 +145,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--config", default="x-agent-kit.yml")
     p.add_argument("--repo", default=".")
     p.add_argument("--no-learn", action="store_true", help="Report only; don't update weights")
+    p.add_argument("--manual", metavar="CSV", help="Use metrics typed from X's analytics screen instead of the API")
     a = p.parse_args(argv)
     root = Path(a.repo)
     cfg = load_config(root / a.config)
     state = load_state(root / cfg.state_file)
-    stats = collect(load_queue(root / cfg.queue_file), a.days, datetime.now(timezone.utc), fetch_metrics_x)
+    if a.manual:
+        stats = from_manual_csv(a.manual)
+    else:
+        stats = collect(load_queue(root / cfg.queue_file), a.days, datetime.now(timezone.utc), fetch_metrics_x)
     before = dict(state.weights)
     after = before if a.no_learn else learn(stats, before)
     md = render(stats, before, after, a.days)
