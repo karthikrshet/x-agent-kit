@@ -145,7 +145,8 @@ runs:
             --body "The autopilot drafted these posts from this repo's activity. **Merge to schedule them**, edit the text in x-queue.yaml first if you like, or close to skip. Full preview in the workflow run summary." \
             || echo "::warning::Pushed $branch but could not open a PR (needs pull-requests: write)"
         else
-          git commit -m "chore(x): autopilot $MODE [skip ci]"
+          if [ "$MODE" = "report" ]; then msg="chore(x): update autopilot weights from weekly report"; else msg="chore(x): schedule autopilot posts"; fi
+          git commit -m "$msg [skip ci]"
           git push
         fi
 
