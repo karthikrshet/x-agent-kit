@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="x-agent-kit logo">
+  <defs>
+    <linearGradient id="xak-bubble" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5BBEFF"/>
+      <stop offset="1" stop-color="#1D9BF0"/>
+    </linearGradient>
+    <linearGradient id="xak-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151C25"/>
+      <stop offset="1" stop-color="#0B0F14"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#xak-bg)"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#E7ECF0" stroke-opacity=".08" stroke-width="3"/>
+  <!-- speech bubble: posting -->
+  <path d="M146 124 H366 a50 50 0 0 1 50 50 V302 a50 50 0 0 1 -50 50 H226 L152 408 L164 352 H146 a50 50 0 0 1 -50 -50 V174 a50 50 0 0 1 50 -50 Z" fill="url(#xak-bubble)"/>
+  <!-- terminal prompt: built by developers -->
+  <path d="M172 200 L236 240 L172 280" fill="none" stroke="#0B0F14" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M266 290 H346" fill="none" stroke="#0B0F14" stroke-width="32" stroke-linecap="round"/>
+  <!-- spark: AI agents -->
+  <path d="M412 72 C416 104 428 116 460 120 C428 124 416 136 412 168 C408 136 396 124 364 120 C396 116 408 104 412 72 Z" fill="#F5A623" stroke="#0B0F14" stroke-width="10" stroke-linejoin="round"/>
+</svg>
