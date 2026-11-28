@@ -9,7 +9,7 @@ description = "Validate X (Twitter) posts, threads and git-based post queues, pl
 readme = "python/README.md"
 license = { text = "MIT" }
 authors = [{ name = "Karthik Rajesh Shet" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = ["twitter", "x", "validator", "linter", "claude", "agent", "pre-commit"]
 classifiers = [
   "License :: OSI Approved :: MIT License",

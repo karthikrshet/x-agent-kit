@@ -5,22 +5,61 @@ on:
   pull_request:
 
 jobs:
-  test:
+  node:
+    name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Smoke test CLI (dry run)
+      - name: Smoke test bundled CLI (dry run)
         env:
           X_DRY_RUN: "true"
         run: |
-          node dist/cli.js count "hello from CI"
-          node dist/cli.js preview examples/launch-thread.md
-          node dist/cli.js queue list --queue examples/x-queue.yaml
+          node server/x-agent-kit.mjs count "hello from CI"
+          node server/x-agent-kit.mjs preview examples/launch-thread.md
+          node server/x-agent-kit.mjs queue list --queue examples/x-queue.yaml
+          node server/x-agent-kit.mjs thread examples/launch-thread.md --dry-run
+
+  generated-files:
+    name: Bundles and tool schemas are fresh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run bundle && npm run export-tools
+      - name: Fail if generated files changed
+        run: |
+          if ! git diff --exit-code -- server integrations/tools.openai.json integrations/tools.anthropic.json; then
+            echo "::error::Generated files are stale. Run 'npm run bundle && npm run export-tools' and commit."
+            exit 1
+          fi
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - run: x-validate --strict queue examples/x-queue.yaml
+      - run: x-validate --strict thread examples/launch-thread.md
