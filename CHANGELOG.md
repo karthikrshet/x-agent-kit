@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
+
+## [0.2.0] - 2026-11-28
+
+### Added
+- **Python package** `x-agent-kit`: `x-validate` linter (posts, threads, `x-queue.yaml`) with text/JSON/GitHub-annotation output, `x-validate score` algorithm-aware reach score, and `x-draft` drafting agent with validator-in-the-loop self-correction
+- `x-draft` and `integrations/llm_bridge.py` work with Claude, OpenAI, Kimi, DeepSeek, Gemini, Groq, Mistral, OpenRouter, Together, Ollama and LM Studio
+- **5 agents**: growth strategist, thread editor, community manager, launch coordinator, compliance reviewer
+- **4 slash commands**: `/thread`, `/announce`, `/plan-week`, `/launch`
+- **4 new skills**: x-algorithm-optimizer, x-viral-hooks, x-repurpose, x-profile-optimizer (9 total)
+- **Claude Code plugin + marketplace**: one-command install with secure key prompts
+- Zero-install bundled MCP server and CLI in `server/`
+- Function-calling tool schemas (`integrations/tools.*.json`) and 14 integration guides
+- GitHub Action `validate` mode with inline PR annotations; pre-commit hooks
+- `AGENTS.md`, Code of Conduct, security policy, issue forms, PR template, Dependabot, CodeQL
+- CI matrix: Node 18/20/22, Python 3.10-3.13, generated-file freshness check, MCP end-to-end tests
+
+### Changed
+- GitHub Action runs the bundled CLI (no `npm ci` on every run)
+
+### Fixed
+- Thread splitter no longer breaks sentences at dots inside URLs
+
+## [0.1.0] - 2026-11-28
+
+### Added
+- MCP server with 12 X tools, CLI, YAML post queue, release-post formatter, GitHub Action (`release`, `queue`, `post`), 5 Claude Skills
