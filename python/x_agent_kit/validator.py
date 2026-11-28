@@ -97,8 +97,8 @@ def _tag(issues: list[Issue], item: str | None = None, post: int | None = None) 
     return issues
 
 
-def validate_text(text: str, max_length: int = DEFAULT_MAX) -> list[Issue]:
-    """Validate a single post."""
+def validate_text(text: str, max_length: int = DEFAULT_MAX, banned: list[str] | None = None) -> list[Issue]:
+    """Validate a single post. `banned` is your brand-safety word list."""
     issues: list[Issue] = []
     stripped = text.strip()
     if not stripped:
@@ -127,6 +127,11 @@ def validate_text(text: str, max_length: int = DEFAULT_MAX) -> list[Issue]:
     if len(letters) >= 20 and sum(c.isupper() for c in letters) / len(letters) > 0.7:
         issues.append(Issue("warning", "all-caps", "Mostly uppercase; reads as shouting"))
 
+    for word in banned or []:
+        w = word.strip()
+        if w and re.search(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", lower):
+            issues.append(Issue("error", "banned-word", f'Contains "{w}" from your banned words list'))
+
     if re.search(r"(.)\1{5,}", stripped):
         issues.append(Issue("warning", "repeated-chars", "Long run of repeated characters"))
 
@@ -137,7 +142,7 @@ def split_explicit(text: str) -> list[str]:
     return [p.strip() for p in THREAD_BREAK.split(text) if p.strip()]
 
 
-def validate_thread(text_or_posts: str | list[str], max_length: int = DEFAULT_MAX) -> list[Issue]:
+def validate_thread(text_or_posts: str | list[str], max_length: int = DEFAULT_MAX, banned: list[str] | None = None) -> list[Issue]:
     """Validate a thread given as a list of posts or text with '---' separators.
 
     Chunks longer than the limit are warnings, because x-agent-kit auto-splits them.
@@ -149,7 +154,7 @@ def validate_thread(text_or_posts: str | list[str], max_length: int = DEFAULT_MA
     issues: list[Issue] = []
     numbering_room = 6 if len(posts) > 1 else 0
     for n, post in enumerate(posts, start=1):
-        for i in validate_text(post, max_length - numbering_room):
+        for i in validate_text(post, max_length - numbering_room, banned):
             if i.code == "too-long":
                 i.level = "warning"
                 i.code = "will-split"
