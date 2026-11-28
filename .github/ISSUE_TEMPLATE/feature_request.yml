@@ -1,0 +1,20 @@
+name: ✨ Feature request
+description: Suggest an idea
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed solution
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: X automation rules
+      options:
+        - label: This doesn't require mass follows/likes/DMs or auto-replying to strangers
+          required: true
