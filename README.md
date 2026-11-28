@@ -1,202 +1,355 @@
+<div align="center">
+
 # x-agent-kit
 
-**Open-source X (Twitter) automation for builders.** Let Claude draft and post your threads, auto-announce every GitHub release, and schedule posts from a YAML file in your repo.
+### Your AI growth team for X (Twitter). Built for open-source builders.
+
+Draft, validate, schedule and announce on X from **Claude, Cursor, Copilot, Codex, Gemini, Kimi** or **any LLM**.<br/>
+Every post is previewed and approved by you. MIT licensed.
 
 [![CI](https://github.com/karthikrshet/x-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/karthikrshet/x-agent-kit/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/karthikrshet/x-agent-kit/actions/workflows/codeql.yml/badge.svg)](https://github.com/karthikrshet/x-agent-kit/actions/workflows/codeql.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-black)
+![MCP](https://img.shields.io/badge/MCP-12%20tools-6f42c1)
+![Skills](https://img.shields.io/badge/skills-9-0a7cff)
+![Agents](https://img.shields.io/badge/agents-5-ff6b00)
+![Node](https://img.shields.io/badge/node-%E2%89%A518-339933)
+![Python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
 
-| Piece | What it does |
-|---|---|
-| 🧠 **MCP server** | 12 tools so Claude Desktop, Claude Code, Cursor or any MCP client can preview, post, schedule and analyze X posts |
-| 🧩 **Claude Skills** | Thread writer, release announcer, reply assistant, content calendar, analytics review |
-| 🚀 **GitHub Action** | `uses: karthikrshet/x-agent-kit@v1` posts every release to X with highlights from your notes |
-| 🗓️ **Git-based queue** | Schedule posts in `x-queue.yaml`. A cron workflow publishes them and commits the status back |
-| ⌨️ **CLI** | `x-agent-kit post / thread / preview / queue / release` |
+[Quick start](#-quick-start) · [How it works](#-how-it-works-the-agentic-workflow) · [Features](#-whats-inside) · [Integrations](#-works-with-every-ai-tool) · [Algorithm](#-built-on-xs-published-ranking-signals) · [Contributing](#-contributing)
 
-Built-in safeguards: **dry-run mode** everywhere, X-accurate weighted character counting (URLs = 23, emoji = 2), and skills that **always show a preview and wait for your approval** before anything is posted.
+</div>
 
 ---
 
-## 1. Get X API credentials
+## Why x-agent-kit?
 
-1. Create a project and app at [developer.x.com](https://developer.x.com).
-2. In **User authentication settings**, set app permissions to **Read and write**.
-3. Under **Keys and tokens**, copy the **API Key and Secret**, then generate an **Access Token and Secret**. Generate (or regenerate) the access token *after* switching to Read and write, or posting fails with 403.
+You ship great code. Then nobody hears about it, because posting consistently on X is a second job.
 
-```bash
-cp .env.example .env   # fill in the four X_* values
+| Without x-agent-kit | With x-agent-kit |
+|---|---|
+| Copy-paste release notes into X (or forget) | Every GitHub release is announced automatically |
+| Stare at a blank box, post "Excited to share…" | Agents find angles in your commits and write hooks that stop the scroll |
+| Guess what the algorithm wants | Drafts are scored against X's published ranking signals |
+| Typos, 281-char fails, link-first threads | A validator catches errors before anything ships |
+| Content calendar in your head | `x-queue.yaml` in git, reviewed in PRs, posted on schedule |
+| Locked into one AI tool or SaaS | Works with 20+ AI tools and models, self-hosted, MIT |
+
+**You stay in control:** dry-run by default, preview before every post, no auto-follows, likes, DMs or reply spam.
+
+---
+
+## 🚀 Quick start
+
+Pick your path. Each takes about 2 minutes.
+
+### A. Claude Code: everything in one command
+
+```
+/plugin marketplace add karthikrshet/x-agent-kit
+/plugin install x-agent-kit@x-agent-kit
 ```
 
-> Posting and reading through the X API needs a developer account, and some endpoints (search, mentions, metrics) depend on your API plan. Check X's current pricing.
+You get 9 skills, 5 agents, 4 slash commands and the MCP server. Claude Code asks for your X keys and stores them in your keychain. Dry run is on by default. Then:
 
-## 2. Use it from Claude (MCP server)
-
-```bash
-git clone https://github.com/karthikrshet/x-agent-kit && cd x-agent-kit
-npm install && npm run build
+```
+/x-agent-kit:thread README.md        # README → validated launch thread
+/x-agent-kit:announce v1.2.0         # release notes → announcement
+/x-agent-kit:plan-week               # a week of build-in-public posts, scheduled
+/x-agent-kit:launch                  # X + HN + Reddit + LinkedIn launch plan
 ```
 
-**Claude Code**
+### B. Any AI tool: MCP server (Cursor, VS Code, Codex, Gemini CLI, Windsurf, Claude Desktop…)
 
 ```bash
-claude mcp add x-agent-kit \
-  -e X_API_KEY=... -e X_API_SECRET=... -e X_ACCESS_TOKEN=... -e X_ACCESS_SECRET=... \
-  -- node /absolute/path/to/x-agent-kit/dist/mcp.js
+git clone https://github.com/karthikrshet/x-agent-kit
 ```
-
-**Claude Desktop / Cursor** (`claude_desktop_config.json` / `.cursor/mcp.json`)
 
 ```json
 {
   "mcpServers": {
     "x-agent-kit": {
       "command": "node",
-      "args": ["/absolute/path/to/x-agent-kit/dist/mcp.js"],
-      "env": {
-        "X_API_KEY": "...",
-        "X_API_SECRET": "...",
-        "X_ACCESS_TOKEN": "...",
-        "X_ACCESS_SECRET": "...",
-        "X_DRY_RUN": "true"
-      }
+      "args": ["/ABSOLUTE/PATH/x-agent-kit/server/x-agent-kit-mcp.mjs"],
+      "env": { "X_API_KEY": "...", "X_API_SECRET": "...", "X_ACCESS_TOKEN": "...", "X_ACCESS_SECRET": "...", "X_DRY_RUN": "true" }
     }
   }
 }
 ```
 
-Start with `X_DRY_RUN=true`, then remove it when you're happy.
+No `npm install`: the server is a single self-contained file. Per-tool guides: **[integrations/](integrations/)**.
 
-### Tools
+### C. Any OpenAI-compatible model: Kimi, OpenAI, DeepSeek, Gemini, Ollama…
 
-| Tool | Description |
-|---|---|
-| `x_whoami` | Authenticated account |
-| `x_count` | Weighted length check |
-| `x_preview_thread` | Split text into posts **without posting** (`---` forces a break) |
-| `x_post` | Post, reply (`reply_to`) or quote (`quote`) |
-| `x_post_thread` | Post a thread from `posts[]` or auto-split `text` |
-| `x_delete` | Delete a post |
-| `x_search_recent` | Search the last 7 days |
-| `x_mentions` | Your recent mentions |
-| `x_metrics` | Public metrics for post IDs |
-| `x_queue_add` / `x_queue_list` | Schedule posts in `x-queue.yaml` |
-| `x_release_post` | Draft an announcement from release notes |
+```bash
+pip install openai mcp
+export MOONSHOT_API_KEY=...   X_DRY_RUN=true
+python integrations/llm_bridge.py --provider kimi --model <kimi-model-id> \
+  "Read my README, write a 5-post launch thread and preview it"
+```
 
-### Try saying
-
-- *"Turn my README into a 6-post launch thread and show me the preview."*
-- *"Announce v1.2.0 from CHANGELOG.md and schedule it for Monday 9:30am IST."*
-- *"Check my mentions and draft replies to the bug reports."*
-- *"Plan next week's build-in-public posts for this repo."*
-
-## 3. Install the Claude Skills
-
-The `skills/` folder has 5 [Agent Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview):
-
-| Skill | Use it for |
-|---|---|
-| `x-thread-writer` | Blog post, README or notes → a tight thread |
-| `x-release-announcer` | Changelog → a benefit-focused release post |
-| `x-reply-assistant` | Triage mentions, draft replies for approval |
-| `x-content-calendar` | Plan and schedule a week of posts |
-| `x-analytics-review` | What worked, plus 3 actions for next week |
-
-- **Claude Code:** copy the folders into `~/.claude/skills/` (or `.claude/skills/` in a project).
-- **Claude apps:** zip a skill folder and upload it under Settings → Capabilities → Skills.
-
-The skills work without the MCP server too. They output paste-ready text instead of posting.
-
-## 4. Auto-announce releases (GitHub Action)
-
-Add your four X keys as repository secrets (`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET`), then create `.github/workflows/announce.yml`:
+### D. Zero AI: GitHub Action that announces your releases
 
 ```yaml
-name: Announce release on X
-on:
-  release:
-    types: [published]
-
+# .github/workflows/announce.yml
+on: { release: { types: [published] } }
 jobs:
   announce:
-    if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     steps:
       - uses: karthikrshet/x-agent-kit@v1
         with:
           mode: release
-          # optional: "{repo} {name} {tag} {url} {highlights}"
-          template: "🚀 {name} {tag} is out!\n\n{highlights}\n\n{url}"
           x-api-key: ${{ secrets.X_API_KEY }}
           x-api-secret: ${{ secrets.X_API_SECRET }}
           x-access-token: ${{ secrets.X_ACCESS_TOKEN }}
           x-access-secret: ${{ secrets.X_ACCESS_SECRET }}
 ```
 
-The action pulls bullet points from your release notes, strips the `by @user in #123` noise, and drops highlights until the post fits.
+Publishing a GitHub release produces a post like this on X:
 
-Other modes: `mode: post` with `text:` (post anything from a workflow), and `mode: queue` (see below). Set `dry-run: "true"` to preview in the logs.
+```
+🚀 my-lib v1.2.0 is out!
 
-## 5. Schedule posts from git
+• Export to JSON with --json
+• Fix crash on empty config
+• Dark mode support
 
-Create `x-queue.yaml` at your repo root:
+https://github.com/you/my-lib/releases/tag/v1.2.0
+```
+
+<details>
+<summary><b>🔑 Getting X API keys (2 minutes)</b></summary>
+
+1. Go to [developer.x.com](https://developer.x.com) and create a project and app.
+2. **User authentication settings**: set permissions to **Read and write**.
+3. **Keys and tokens**: copy the API Key and Secret, then generate the Access Token and Secret. Generate the token *after* switching to Read and write, or posting returns 403.
+4. Put them in GitHub Secrets, your MCP config, or a local `.env` (see `.env.example`).
+
+Posting needs an X developer account. Search, mentions and metrics depend on your API plan; check X's current pricing.
+</details>
+
+---
+
+## 🧠 How it works: the agentic workflow
+
+```mermaid
+flowchart LR
+    A[📦 Your repo<br/>README · commits · releases] --> B[🧭 Growth Strategist<br/>finds post angles]
+    B --> C[✍️ Skills<br/>hooks · threads · algorithm]
+    C --> D[✂️ Thread Editor<br/>tightens + scores]
+    D --> E{✅ Validator<br/>length · dupes · spam}
+    E -- errors --> C
+    E -- clean --> F[👀 You preview<br/>& approve]
+    F -- post now --> G[🐦 X]
+    F -- schedule --> H[🗓️ x-queue.yaml<br/>PR + compliance review]
+    H -- GitHub Action cron --> G
+    G --> I[💬 Community Manager<br/>mentions → reply drafts]
+    G --> J[📊 Analytics Review<br/>what worked → next week]
+    J --> B
+```
+
+1. **Understand.** The growth strategist reads your repo and finds the stories in it (a perf win in a commit, a feature users asked for).
+2. **Write.** Skills turn each angle into posts with proven hook patterns, shaped around the signals X's ranking rewards.
+3. **Check.** The editor tightens and scores the draft. The validator blocks anything X would reject or flag, and the agent fixes it and retries.
+4. **Approve.** You see the exact text. Nothing posts without your OK (or a reviewed PR to the queue).
+5. **Ship.** Post now, or schedule in git, where a cron Action publishes on time and commits the result.
+6. **Learn.** Reply drafts keep conversations going (the strongest ranking signal), and weekly analytics feed back into the plan.
+
+---
+
+## 📦 What's inside
+
+### 🧩 9 Skills: the know-how
+
+| Skill | What it does |
+|---|---|
+| `x-thread-writer` | README, blog or notes → tight 4-8 post thread |
+| `x-viral-hooks` | 12 hook patterns for builders; 5 options, then the best honest one |
+| `x-algorithm-optimizer` | Scores drafts against X's published ranking weights and rewrites them |
+| `x-release-announcer` | Changelog → benefit-focused release post |
+| `x-repurpose` | Commits, PRs, issues, blogs, talks → a batch of native posts |
+| `x-content-calendar` | Plans and schedules a realistic week of posts |
+| `x-reply-assistant` | Triages mentions and drafts replies for approval |
+| `x-analytics-review` | What worked, what didn't, 3 actions for next week |
+| `x-profile-optimizer` | Bio, pinned post and header that convert profile visits |
+
+### 🤖 5 Agents: the team
+
+| Agent | Role |
+|---|---|
+| `x-growth-strategist` | Mines your repo for 10+ post angles and builds a 2-week plan |
+| `x-thread-editor` | Ruthless editor: hooks, specificity, validator, before/after score |
+| `x-community-manager` | Mentions → triage → reply drafts → GitHub issues from repeated feedback |
+| `x-launch-coordinator` | Readiness check, then X + Show HN + Reddit + LinkedIn + Product Hunt timeline |
+| `x-compliance-reviewer` | Blocks duplicates, spam signals, rule violations and leaked secrets |
+
+### 🛠️ 12 MCP tools: the hands
+
+`x_preview_thread` · `x_count` · `x_post` · `x_post_thread` · `x_delete` · `x_queue_add` · `x_queue_list` · `x_release_post` · `x_search_recent` · `x_mentions` · `x_metrics` · `x_whoami`
+
+### ✅ Python validator and reach scorer
+
+```bash
+pip install git+https://github.com/karthikrshet/x-agent-kit
+
+x-validate queue x-queue.yaml             # lint scheduled posts
+x-validate thread launch.thread.md        # lint a thread draft
+x-validate score "Excited to share my project!!! #ai #ml #dev"
+#  Reach score: 42/100 (grade D)
+#  → Drop the weak opener and lead with the outcome.
+#  → End with a genuine question to invite replies…
+```
+
+It catches: over-length posts (X's weighted counting: URLs = 23, emoji = 2), duplicate posts and IDs, missing timezones, posts scheduled too close together, link-first threads, hashtag stuffing, engagement bait, ALL CAPS and stale items. Output formats: text, `--format json`, or `--format github` (inline PR annotations).
+
+Also available as a **pre-commit hook** and a **GitHub Action** (`mode: validate`):
 
 ```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/karthikrshet/x-agent-kit
+    rev: v1
+    hooks:
+      - id: x-queue-validate
+```
+
+### ✍️ `x-draft`: a drafting agent that fixes its own mistakes
+
+```bash
+pip install "x-agent-kit[agent] @ git+https://github.com/karthikrshet/x-agent-kit"
+x-draft README.md --goal "launch thread" --out launch.thread.md                       # Claude
+x-draft README.md --provider kimi --model <kimi-model-id>                             # Kimi
+x-draft CHANGELOG.md --provider ollama --model <local-model>                          # fully local
+```
+
+It drafts, runs the validator, sends the errors back to the model, and repeats until the thread is clean.
+
+### 🗓️ Git-based post queue
+
+```yaml
+# x-queue.yaml: your content calendar, reviewable like code
 posts:
   - id: launch
     at: 2026-12-01T09:30:00+05:30
-    text: "Shipping v1.0 today 🚀 https://github.com/you/project"
+    text: "Shipping v1.0 today: …"
   - id: deep-dive
     at: 2026-12-03T19:00:00+05:30
     thread: true
     text: |
-      Long text that becomes a thread...
+      First post…
       ---
-      Second post...
+      Second post…
 ```
 
-Copy [`.github/workflows/scheduled-posts.yml`](.github/workflows/scheduled-posts.yml) into your repo, swapping `uses: ./` for `uses: karthikrshet/x-agent-kit@v1`. Every 30 minutes it posts due items and commits `status: posted` with the URLs back to the file. Your content calendar becomes reviewable in PRs.
+The [scheduled workflow](examples/workflows/scheduled-posts.yml) posts due items every 30 minutes and commits `status: posted` with the live URLs back to the file.
 
-## 6. CLI
+### ⌨️ CLI
 
 ```bash
-npx tsx src/cli.ts --help        # or: node dist/cli.js --help
-
-x-agent-kit count "Will this fit?"
-x-agent-kit preview examples/launch-thread.md
-x-agent-kit thread examples/launch-thread.md --dry-run
-x-agent-kit post "Hello from the terminal"
-x-agent-kit queue add "Monday post" --at 2026-12-01T09:30:00+05:30
-x-agent-kit queue run
-x-agent-kit release --repo you/proj --tag v1.0.0 --url https://... --notes-file CHANGELOG.md --post
+node server/x-agent-kit.mjs preview examples/launch-thread.md
+node server/x-agent-kit.mjs thread  examples/launch-thread.md --dry-run
+node server/x-agent-kit.mjs post "Hello from the terminal"
+node server/x-agent-kit.mjs queue add "Monday post" --at 2026-12-01T09:30:00+05:30
+node server/x-agent-kit.mjs release --repo you/proj --tag v1.0.0 --url https://… --notes-file CHANGELOG.md
 ```
 
-## Responsible automation
+---
 
-This kit is for **your own posts**: announcements, scheduled content, and replies you've approved. X's [automation rules](https://help.x.com/en/rules-and-policies/x-automation) prohibit bulk or duplicate posting, automated replies to people who didn't engage with you, and automated follows or likes. The kit deliberately has no follow, like or mass-DM features, and the reply skill never sends without approval.
+## 🔌 Works with every AI tool
 
-## Development
+| | Tool / model | How |
+|---|---|---|
+| 🟠 | **Claude Code** | Plugin: skills, agents, commands, MCP |
+| 🟠 | **Claude Desktop / claude.ai** | MCP + Skills upload |
+| ⚫ | **Cursor**, **Windsurf**, **Cline / Roo**, **Zed**, **Continue**, **Goose** | MCP |
+| 🔵 | **VS Code + GitHub Copilot** | MCP (agent mode) |
+| 🟢 | **OpenAI Codex CLI**, **OpenAI API / Agents SDK** | MCP / bridge |
+| 🔷 | **Gemini CLI / Gemini API** | MCP / bridge |
+| 🌙 | **Kimi (Moonshot)** API & CLI | Bridge / MCP |
+| 🐳 | **DeepSeek**, **Groq**, **Mistral**, **OpenRouter**, **Together** | Bridge |
+| 🦙 | **Ollama**, **LM Studio** (local, private) | Bridge / MCP |
+| 🦜 | **LangChain / LangGraph**, **LlamaIndex** | MCP adapters |
 
-```bash
-npm install
-npm test          # vitest
-npm run typecheck
-X_DRY_RUN=true npm run dev:cli -- preview examples/launch-thread.md
+Three layers make it universal: the **MCP server** (the open standard), **function-calling schemas** plus a universal **bridge** for any tool-calling model, and **[AGENTS.md](AGENTS.md)**, which coding agents read automatically. Setup guides: **[integrations/](integrations/)**.
+
+---
+
+## 📈 Built on X's published ranking signals
+
+In 2023 X open-sourced its "For You" ranking. Its heavy ranker weighted predicted actions like this:
+
+| Action | Weight |
+|---|---:|
+| Reply that the author engages with | **+75** |
+| Reply | +13.5 |
+| Profile click → engagement | +12 |
+| Click into conversation → engagement | +11 |
+| Repost | +1 |
+| Like | +0.5 |
+| "Show less" / mute / block | **−74** |
+| Report | **−369** |
+
+**Conversation beats likes, and negative feedback is brutal.** That's why x-agent-kit writes hooks that earn replies, puts links in the last post, helps you reply to your replies, and blocks engagement bait. X's ranking has evolved since 2023, so the kit treats these as the clearest public guide, not a promise of virality. Details: [`skills/x-algorithm-optimizer`](skills/x-algorithm-optimizer/SKILL.md).
+
+---
+
+## 🛡️ Responsible by design
+
+- **Human in the loop**: preview and approval before posting; the reply assistant never sends on its own
+- **Dry-run by default** in the plugin, guides and examples
+- **No growth hacks that get accounts banned**: no mass follow/like/DM, no auto-replies to strangers, no duplicate posts (all blocked by design and by the validator)
+- **Secrets stay secret**: keychain (plugin), GitHub Secrets, env vars; the Action uses env vars to prevent shell injection
+- **Hardened repo**: CodeQL, Dependabot, CI on Node 18/20/22 and Python 3.10-3.13, end-to-end MCP tests
+
+Follow X's [automation rules](https://help.x.com/en/rules-and-policies/x-automation). This kit is for **your own** posts.
+
+---
+
+## 🗂️ Project structure
+
+```
+x-agent-kit/
+├── .claude-plugin/        plugin.json + marketplace.json (Claude Code)
+├── skills/                9 Agent Skills (SKILL.md)
+├── agents/                5 subagents
+├── commands/              4 slash commands
+├── server/                bundled MCP server + CLI (zero install)
+├── src/                   TypeScript source: X client, splitter, queue, MCP, CLI
+├── python/x_agent_kit/    validator, reach scorer, x-draft agent
+├── integrations/          20+ tool guides, tool schemas, llm_bridge.py
+├── examples/              drop-in workflows, queue, thread drafts
+├── action.yml             GitHub Action (release · queue · post · validate)
+└── AGENTS.md              instructions for any AI coding agent
 ```
 
-```
-src/
-  text.ts      weighted counting + thread splitter
-  client.ts    X API v2 wrapper (dry-run, threads, search, metrics)
-  queue.ts     YAML post queue
-  release.ts   release notes → post
-  mcp.ts       MCP server (stdio)
-  cli.ts       CLI + GitHub Action entrypoint
-skills/        Claude Agent Skills
-action.yml     composite GitHub Action
-```
+---
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Ideas: media uploads, Bluesky/LinkedIn adapters, a best-time-to-post analyzer, polls.
+## 🗺️ Roadmap
 
-## License
+- [ ] Image and video uploads in posts
+- [ ] Polls
+- [ ] Bluesky, LinkedIn and Mastodon adapters (same queue, more networks)
+- [ ] Best-time-to-post analyzer from your own metrics
+- [ ] Remote (HTTP) MCP server for ChatGPT connectors
+- [ ] Publish to npm and PyPI
 
-MIT © [Karthik Rajesh Shet](https://github.com/karthikrshet)
+Want one of these? 👍 the issue or open a PR.
+
+---
+
+## 🤝 Contributing
+
+PRs are welcome, from typo fixes to new skills, agents and integration guides. Start with **[CONTRIBUTING.md](CONTRIBUTING.md)** and the [`good first issue`](https://github.com/karthikrshet/x-agent-kit/labels/good%20first%20issue) label. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see [SECURITY.md](SECURITY.md).
+
+If x-agent-kit helps you ship, **⭐ star the repo**. It helps other builders find it.
+
+---
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 [Karthik Rajesh Shet](https://github.com/karthikrshet). Free to use, modify and distribute, commercially or not. Just keep the copyright notice.
+
+<div align="center">
+<sub>Built with ❤️ in Bengaluru for builders everywhere · <a href="https://karthikrajeshshet.vercel.app">karthikrajeshshet.vercel.app</a></sub>
+</div>
