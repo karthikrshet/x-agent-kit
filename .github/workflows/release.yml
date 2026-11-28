@@ -1,0 +1,68 @@
+# Releases itself: when the version in package.json changes on main, this creates the
+# vX.Y.Z tag, moves the major tag (v1) so `uses: karthikrshet/x-agent-kit@v1` gets it,
+# and publishes a GitHub release with notes from docs/releases/vX.Y.Z.md (or CHANGELOG.md).
+name: Release
+on:
+  push:
+    branches: [main]
+    paths: [package.json, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: v
+        run: |
+          set -euo pipefail
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "major=v${v%%.*}" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$v" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "v$v is already released."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Release notes
+        if: steps.v.outputs.exists == 'false'
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -f "docs/releases/v$V.md" ]; then
+            cp "docs/releases/v$V.md" notes.md
+          else
+            # The CHANGELOG section for this version, up to the next "## [".
+            awk -v v="$V" 'index($0, "## [" v "]") == 1 {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          fi
+          [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
+
+      - name: Tag and publish
+        if: steps.v.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+          MAJOR: ${{ steps.v.outputs.major }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$V" -m "v$V"
+          git push origin "v$V"
+          git tag -fa "$MAJOR" -m "$MAJOR -> v$V"
+          git push -f origin "$MAJOR"
+          gh release create "v$V" --title "v$V" --notes-file notes.md --verify-tag --latest
