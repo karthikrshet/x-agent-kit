@@ -27,6 +27,7 @@ x-validate = "x_agent_kit.cli:main"
 x-draft = "x_agent_kit.agent:main"
 x-autopilot = "x_agent_kit.autopilot.runner:main"
 x-report = "x_agent_kit.autopilot.report:main"
+x-research = "x_agent_kit.research:main"
 
 [project.urls]
 Homepage = "https://github.com/karthikrshet/x-agent-kit"
