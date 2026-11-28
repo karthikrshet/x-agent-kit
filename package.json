@@ -1,6 +1,6 @@
 {
   "name": "x-agent-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open-source X (Twitter) automation for builders: MCP server for Claude, Claude Skills, CLI, post queue and a GitHub Action that announces your releases.",
   "type": "module",
   "license": "MIT",
@@ -20,12 +20,16 @@
     "open-source"
   ],
   "bin": {
-    "x-agent-kit": "dist/cli.js",
-    "x-agent-kit-mcp": "dist/mcp.js"
+    "x-agent-kit": "server/x-agent-kit.mjs",
+    "x-agent-kit-mcp": "server/x-agent-kit-mcp.mjs"
   },
   "files": [
     "dist",
+    "server",
     "skills",
+    "agents",
+    "commands",
+    ".claude-plugin",
     "README.md",
     "LICENSE"
   ],
@@ -37,7 +41,9 @@
     "dev:mcp": "tsx src/mcp.ts",
     "dev:cli": "tsx src/cli.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "bundle": "esbuild --bundle --platform=node --format=esm --target=node18 --minify-syntax --log-level=warning --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\" src/mcp.ts --outfile=server/x-agent-kit-mcp.mjs && esbuild --bundle --platform=node --format=esm --target=node18 --minify-syntax --log-level=warning --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\" src/cli.ts --outfile=server/x-agent-kit.mjs",
+    "export-tools": "node scripts/export-tools.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
