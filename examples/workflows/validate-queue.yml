@@ -1,0 +1,16 @@
+# Copy to .github/workflows/validate-queue.yml in YOUR repo. No secrets needed.
+name: Validate X queue
+on:
+  pull_request:
+    paths: ["x-queue.yaml"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: karthikrshet/x-agent-kit@v1
+        with:
+          mode: validate
+          queue-file: x-queue.yaml
+          strict: "true"
