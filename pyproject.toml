@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,17 +7,16 @@ name = "x-agent-kit"
 version = "0.2.0"
 description = "Validate X (Twitter) posts, threads and git-based post queues, plus a Claude thread-drafting agent. Part of x-agent-kit."
 readme = "python/README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Karthik Rajesh Shet" }]
 requires-python = ">=3.10"
 keywords = ["twitter", "x", "validator", "linter", "claude", "agent", "pre-commit"]
 classifiers = [
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Quality Assurance",
 ]
-# setuptools: twitter-text-parser imports pkg_resources at runtime
-dependencies = ["twitter-text-parser>=3.0.0", "PyYAML>=6.0", "setuptools"]
+dependencies = ["twitter-text-parser>=3.0.0", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
 agent = ["anthropic>=0.40", "openai>=1.40"]
@@ -40,4 +39,4 @@ include = ["x_agent_kit*"]
 
 [tool.pytest.ini_options]
 testpaths = ["python/tests"]
-filterwarnings = ["ignore::DeprecationWarning:twitter_text.*"]
+filterwarnings = ["ignore::DeprecationWarning"]
