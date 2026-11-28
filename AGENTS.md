@@ -8,6 +8,7 @@ Instructions for AI coding agents (Codex, Cursor, Copilot, Gemini CLI, Kimi, Cla
 - **Always preview before posting** (`x_preview_thread`, `x_count`, or `x-validate`). Show the user the exact text and wait for approval.
 - Default to `X_DRY_RUN=true` until the user says to post for real.
 - Never post duplicates, auto-reply to strangers, or automate likes, follows or DMs (X automation rules).
+- Daily posting: `x-autopilot plan` previews and `x-autopilot run` schedules, driven by `x-agent-kit.yml` (see `docs/autopilot.md`). Prefer `mode: review` unless the user explicitly wants auto-posting.
 - Writing know-how lives in `skills/*/SKILL.md` (threads, hooks, algorithm, releases, replies, calendar, analytics, repurposing, profile). Read the relevant one before drafting.
 
 ## Working on this codebase

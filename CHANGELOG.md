@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- **Daily autopilot** (`x-autopilot init|plan|run`, Action `mode: autopilot`): gathers commits, releases, merged PRs, good first issues, inbox notes, LinkedIn exports, RSS/Atom feeds and evergreen tips; writes with any LLM or templates; validates and scores; schedules into daily slots; `auto` or `review` (PR) mode; never reuses material
+- **Weekly report** (`x-report`, Action `mode: report`): engagement by post and content kind, optional GitHub issue, and learned weights that steer the autopilot
+- **Cross-posting** to Bluesky and LinkedIn via `also:` on queue items, MCP `x_queue_add` and CLI `--also`
+- `/autopilot` slash command, `docs/autopilot.md`, `examples/workflows/autopilot.yml`; this repo dogfoods the autopilot (off until `X_AUTOPILOT=on`)
+- The scheduled-posts workflow runs every 15 minutes for on-time posting
+
 ### Changed
 - Dependencies: TypeScript 7, Vitest 5, zod 4, @types/node 26, actions/checkout v7, actions/setup-node v7, anthropic ≥2.14, openai ≥3.59, PyYAML ≥6.0.4, setuptools ≥84.2.1 (build)
 - CI runs the test suite on Node 22 and a dependency-free runtime smoke test of the bundled server and CLI on Node 18, 20 and 24
