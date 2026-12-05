@@ -1,9 +1,9 @@
 # x-agent-kit's own autopilot config (dogfooding). Docs: docs/autopilot.md
 autopilot:
   enabled: true
-  mode: auto              # posts publish on schedule with no PR review
+  mode: manual            # each morning, an issue with the day's posts to copy into X (no X API cost)
   timezone: Asia/Kolkata
-  posts_per_day: 8        # the most the kit allows; roughly every 2 hours
+  posts_per_day: 8        # suggested times below, roughly every 2 hours
   post_times: ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"]
   min_score: 60
   voice: "friendly, specific, a builder talking to other open-source builders"

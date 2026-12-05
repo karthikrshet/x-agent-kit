@@ -121,6 +121,7 @@ runs:
       env:
         MODE: ${{ inputs.mode }}
         AP_MODE: ${{ steps.ap.outputs.mode }}
+        SCHEDULED: ${{ steps.ap.outputs.scheduled }}
         GH_TOKEN: ${{ inputs.github-token }}
         OPEN_ISSUE: ${{ inputs.open-issue }}
         CONFIG: ${{ inputs.config-file }}
@@ -136,6 +137,10 @@ runs:
         fi
         git add -- $files 2>/dev/null || true
         if git diff --cached --quiet; then echo "Nothing to save."; exit 0; fi
+        if [ "$MODE" = "autopilot" ] && [ "$AP_MODE" = "manual" ] && [ "${SCHEDULED:-0}" -gt 0 ] && [ -n "$GH_TOKEN" ]; then
+          gh issue create --title "📝 X posts for $(date -u +%Y-%m-%d): copy and post" --body-file "$RUNNER_TEMP/x-autopilot.md" \
+            || echo "::warning::Could not open the drafts issue (needs issues: write)"
+        fi
         if [ "$MODE" = "autopilot" ] && [ "$AP_MODE" = "review" ]; then
           branch="x-autopilot/$(date -u +%Y-%m-%d-%H%M)"
           git switch -c "$branch"

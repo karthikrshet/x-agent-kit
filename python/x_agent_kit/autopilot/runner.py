@@ -7,6 +7,8 @@
 
 In `auto` mode the scheduled-posts workflow publishes them at their times. In `review`
 mode the autopilot workflow opens a pull request instead, and merging it is the approval.
+In `manual` mode nothing is queued: the workflow opens an issue with the day's posts for
+you to copy into X yourself (no X API needed), and the state still records what was used.
 """
 
 from __future__ import annotations
@@ -84,7 +86,8 @@ def run(cfg: Config, repo_dir: str = ".", now: datetime | None = None, dry_run: 
             item["thread"] = True
         if cfg.also:
             item["also"] = list(cfg.also)
-        queue["posts"].append(item)
+        if cfg.mode != "manual":
+            queue["posts"].append(item)
         res.scheduled.append({**item, "score": d.score, "writer": d.writer})
         for sid in d.candidate.ids:
             state.mark_seen(sid)
@@ -103,9 +106,12 @@ def summary_markdown(res: Result) -> str:
     lines = [f"## 🤖 x-agent-kit autopilot ({res.mode} mode, {res.writer} writer)", ""]
     if not res.scheduled:
         lines.append("No posts scheduled today.")
+    if res.scheduled and res.mode == "manual":
+        lines += ["Copy each post into X at (or near) its time. Long-press a block to copy it on mobile.", ""]
     for it in res.scheduled:
         body = it["text"].replace("\n---\n", "\n\n— next post —\n\n")
-        lines += [f"### {it['at']} · {it['source']} · reach score {it['score']}/100", "", "```", body, "```", ""]
+        when = it["at"][11:16] if res.mode == "manual" else it["at"]
+        lines += [f"### {when} · {it['source']} · reach score {it['score']}/100", "", "```", body, "```", ""]
     if res.skipped:
         lines += ["<details><summary>Skipped</summary>", ""] + [f"- {s}" for s in res.skipped] + ["", "</details>"]
     return "\n".join(lines)
@@ -184,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     res = run(cfg, a.repo, dry_run=a.command == "plan", llm=None if a.no_llm else "auto")
     md = summary_markdown(res)
     print(md)
+    if os.environ.get("RUNNER_TEMP") and a.command == "run":
+        Path(os.environ["RUNNER_TEMP"], "x-autopilot.md").write_text(md + "\n", encoding="utf-8")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(md + "\n")

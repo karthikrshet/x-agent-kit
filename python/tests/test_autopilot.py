@@ -165,3 +165,18 @@ def test_other_repos_are_expanded_and_prefixed(monkeypatch):
     assert all(c.project == "app" for c in found)
     assert found[0].ids == ["me/app#commit:abc123def456"] and "offline mode" in found[0].body
     assert found[1].ids == ["me/app#pr:7"]
+
+
+def test_manual_mode_drafts_without_queueing(repo):
+    from x_agent_kit.autopilot.runner import summary_markdown
+
+    res = run(cfg(mode="manual"), str(repo), now=NOW, llm=None)
+    assert res.scheduled
+    queue_file = repo / "x-queue.yaml"
+    posts = (yaml.safe_load(queue_file.read_text()) or {}).get("posts") if queue_file.exists() else []
+    assert not posts
+    assert load_state(repo / ".x-agent-kit" / "state.json").seen
+    md = summary_markdown(res)
+    assert "Copy each post" in md and "```" in md
+    again = run(cfg(mode="manual"), str(repo), now=NOW, llm=None)
+    assert not any(s["source"] in {"commits", "inbox"} for s in again.scheduled)

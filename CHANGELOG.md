@@ -5,10 +5,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Autopilot `mode: manual`: a daily GitHub issue with the posts to copy into X yourself, so no X API credits are needed
 - Autopilot `sources.repos`: post about releases, merged PRs, good first issues and conventional commits from more GitHub repos (`owner/name`, or `owner/*` for every public repo pushed this week)
 
 ### Changed
-- This repo's own autopilot now posts automatically, up to 8 times a day from all of karthikrshet's public repos
+- This repo's own autopilot now drafts up to 8 posts a day from all of karthikrshet's public repos, in manual mode
 
 ## [1.0.0] - 2026-11-28
 
