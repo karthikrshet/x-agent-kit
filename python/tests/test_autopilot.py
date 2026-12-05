@@ -131,3 +131,52 @@ def test_linkedin_export_and_feed_parsing(tmp_path):
     atom = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>e1</id><title>Atom post</title><link href="https://blog/x"/><summary>Hi</summary></entry></feed>'
     assert parse_feed(rss)[0] == {"id": "g1", "title": "Building MCP servers", "link": "https://dev.to/a", "summary": "Lessons"}
     assert parse_feed(atom)[0]["link"] == "https://blog/x"
+
+
+def test_other_repos_are_expanded_and_prefixed(monkeypatch):
+    from x_agent_kit.autopilot import sources
+
+    recent = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    calls = []
+
+    def fake_get(url):
+        calls.append(url)
+        if "/users/me/repos" in url:
+            return [
+                {"full_name": "me/app", "pushed_at": recent},
+                {"full_name": "me/old", "pushed_at": "2020-01-01T00:00:00Z"},
+                {"full_name": "me/fork", "pushed_at": recent, "fork": True},
+                {"full_name": "me/here", "pushed_at": recent},
+            ]
+        if "/repos/me/app/commits?" in url:
+            return [{"sha": "abc123def4567890", "parents": [{}], "commit": {"message": "feat: offline mode"}},
+                    {"sha": "fff", "parents": [{}], "commit": {"message": "chore: deps"}}]
+        if "/repos/me/app/pulls" in url:
+            return [{"number": 7, "title": "Add CSV export", "merged_at": recent, "user": {"login": "pal"}, "html_url": "https://github.com/me/app/pull/7"}]
+        return []
+
+    monkeypatch.setenv("GITHUB_REPOSITORY", "me/here")
+    monkeypatch.setattr(sources, "_gh_get", fake_get)
+    state = State()
+    repos = sources.expand_repos(["me/*", "me/app"], sources._since(state))
+    assert repos == ["me/app"]
+    found = sources.repo_commits(state, "me/app") + sources.github_activity(state, "me/app")
+    assert [c.kind for c in found] == ["commits", "pr"]
+    assert all(c.project == "app" for c in found)
+    assert found[0].ids == ["me/app#commit:abc123def456"] and "offline mode" in found[0].body
+    assert found[1].ids == ["me/app#pr:7"]
+
+
+def test_manual_mode_drafts_without_queueing(repo):
+    from x_agent_kit.autopilot.runner import summary_markdown
+
+    res = run(cfg(mode="manual"), str(repo), now=NOW, llm=None)
+    assert res.scheduled
+    queue_file = repo / "x-queue.yaml"
+    posts = (yaml.safe_load(queue_file.read_text()) or {}).get("posts") if queue_file.exists() else []
+    assert not posts
+    assert load_state(repo / ".x-agent-kit" / "state.json").seen
+    md = summary_markdown(res)
+    assert "Copy each post" in md and "```" in md
+    again = run(cfg(mode="manual"), str(repo), now=NOW, llm=None)
+    assert not any(s["source"] in {"commits", "inbox"} for s in again.scheduled)

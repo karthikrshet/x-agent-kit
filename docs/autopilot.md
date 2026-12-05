@@ -23,6 +23,7 @@ flowchart LR
    |---|---|---|
    | Commits | `feat:`, `fix:`, `perf:` commits (add `[no-x]` to skip one) | `sources.git` |
    | GitHub | published releases, merged PRs from people, new good first issues | `sources.github` |
+   | Other repos | the same, plus `feat:`/`fix:`/`perf:` commits, from more repos: `owner/name`, or `owner/*` for all your public repos pushed this week | `sources.repos` |
    | Inbox | `.md` / `.txt` notes you drop in a folder: wins, lessons, talk notes, drafts | `sources.inbox` |
    | LinkedIn | your posts from LinkedIn's data export (`Shares.csv`), repurposed for X | `sources.linkedin_export` |
    | Feeds | new articles from RSS/Atom feeds (dev.to, Hashnode, Medium, your blog) | `sources.feeds` |
@@ -35,6 +36,7 @@ flowchart LR
 7. **Publish:**
    - `mode: auto`: the queue is committed and `scheduled-posts.yml` (every 15 minutes) posts each item at its time, then cross-posts to Bluesky/LinkedIn if `also` is set.
    - `mode: review`: the autopilot opens a pull request with the drafts. Edit the text if you like and merge to schedule them, or close it to skip.
+   - `mode: manual` (free, no X API): the autopilot opens an issue with the day's posts and their suggested times. You copy each one into X yourself. Nothing is queued, and no X secrets are needed.
 8. **Remember:** `.x-agent-kit/state.json` records what was used and posted, so nothing is posted twice.
 
 **Mondays:** `x-report` reads last week's posted items, fetches their metrics, scores them (replies and quotes ×3, reposts and bookmarks ×2, likes ×1), writes a report (in the run summary and, optionally, an issue), and shifts weights toward the content kinds that performed best.
@@ -64,7 +66,7 @@ In Claude Code, `/x-agent-kit:autopilot` does this setup for you.
 ```yaml
 autopilot:
   enabled: true
-  mode: review            # review | auto
+  mode: review            # review | auto | manual
   timezone: Asia/Kolkata
   posts_per_day: 2        # 1-8
   post_times: ["09:30", "19:00"]
@@ -76,6 +78,7 @@ autopilot:
   sources:
     git: true
     github: true
+    repos: ["me/*"]       # or ["me/other-lib", "me/cli"]
     inbox: content/inbox
     linkedin_export: content/linkedin/Shares.csv
     feeds: ["https://dev.to/feed/me"]

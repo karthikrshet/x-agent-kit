@@ -18,10 +18,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Skip if no queue
+      - name: Skip if no queue or no X credentials (manual mode)
         id: check
+        env:
+          HAS_X_KEY: ${{ secrets.X_API_KEY != '' }}
         run: |
-          if [ -f x-queue.yaml ]; then echo "has_queue=true" >> "$GITHUB_OUTPUT"; else echo "has_queue=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -f x-queue.yaml ] && [ "$HAS_X_KEY" = "true" ]; then echo "has_queue=true" >> "$GITHUB_OUTPUT"; else echo "has_queue=false" >> "$GITHUB_OUTPUT"; fi
       - uses: ./
         if: steps.check.outputs.has_queue == 'true'
         id: x

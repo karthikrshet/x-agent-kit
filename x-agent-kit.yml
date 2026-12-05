@@ -1,10 +1,10 @@
 # x-agent-kit's own autopilot config (dogfooding). Docs: docs/autopilot.md
 autopilot:
   enabled: true
-  mode: review            # drafts arrive as a PR; merging it schedules them
+  mode: manual            # each morning, an issue with the day's posts to copy into X (no X API cost)
   timezone: Asia/Kolkata
-  posts_per_day: 1
-  post_times: ["09:30", "19:00"]
+  posts_per_day: 8        # suggested times below, roughly every 2 hours
+  post_times: ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"]
   min_score: 60
   voice: "friendly, specific, a builder talking to other open-source builders"
   project: x-agent-kit
@@ -12,6 +12,7 @@ autopilot:
   sources:
     git: true
     github: true
+    repos: ["karthikrshet/*"]   # every public repo of yours pushed in the last 7 days
     inbox: content/inbox
     evergreen:
       - "Tip: run `x-validate score` on a draft before posting. It flags weak hooks, link-first threads and engagement bait, and scores reach out of 100."

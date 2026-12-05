@@ -16,6 +16,9 @@ TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 class Sources:
     git: bool = True
     github: bool = True
+    # More GitHub repos to post about: "owner/name", or "owner/*" for every public,
+    # non-fork, non-archived repo of that owner pushed in the last 7 days.
+    repos: list[str] = field(default_factory=list)
     inbox: str | None = "content/inbox"
     linkedin_export: str | None = None
     feeds: list[str] = field(default_factory=list)
@@ -48,7 +51,7 @@ class Account:
 @dataclass
 class Config:
     enabled: bool = True
-    mode: str = "review"  # review: open a PR with drafts | auto: schedule them directly
+    mode: str = "review"  # review: open a PR with drafts | auto: schedule them directly | manual: an issue to copy from
     timezone: str = "UTC"
     posts_per_day: int = 2
     post_times: list[str] = field(default_factory=lambda: ["09:30", "19:00"])
@@ -75,8 +78,8 @@ class Config:
         errors = []
         if self.tier not in {"basic", "premium"}:
             errors.append(f"autopilot.tier must be 'basic' or 'premium', not {self.tier!r}")
-        if self.mode not in {"review", "auto"}:
-            errors.append(f"autopilot.mode must be 'review' or 'auto', not {self.mode!r}")
+        if self.mode not in {"review", "auto", "manual"}:
+            errors.append(f"autopilot.mode must be 'review', 'auto' or 'manual', not {self.mode!r}")
         if not 1 <= self.posts_per_day <= 8:
             errors.append("autopilot.posts_per_day must be between 1 and 8 (X down-ranks bursts)")
         bad = [t for t in self.post_times if not TIME_RE.match(str(t))]
