@@ -23,6 +23,7 @@ flowchart LR
    |---|---|---|
    | Commits | `feat:`, `fix:`, `perf:` commits (add `[no-x]` to skip one) | `sources.git` |
    | GitHub | published releases, merged PRs from people, new good first issues | `sources.github` |
+   | Other repos | the same, plus `feat:`/`fix:`/`perf:` commits, from more repos: `owner/name`, or `owner/*` for all your public repos pushed this week | `sources.repos` |
    | Inbox | `.md` / `.txt` notes you drop in a folder: wins, lessons, talk notes, drafts | `sources.inbox` |
    | LinkedIn | your posts from LinkedIn's data export (`Shares.csv`), repurposed for X | `sources.linkedin_export` |
    | Feeds | new articles from RSS/Atom feeds (dev.to, Hashnode, Medium, your blog) | `sources.feeds` |
@@ -76,6 +77,7 @@ autopilot:
   sources:
     git: true
     github: true
+    repos: ["me/*"]       # or ["me/other-lib", "me/cli"]
     inbox: content/inbox
     linkedin_export: content/linkedin/Shares.csv
     feeds: ["https://dev.to/feed/me"]

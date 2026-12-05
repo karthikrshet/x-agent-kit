@@ -16,6 +16,9 @@ TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 class Sources:
     git: bool = True
     github: bool = True
+    # More GitHub repos to post about: "owner/name", or "owner/*" for every public,
+    # non-fork, non-archived repo of that owner pushed in the last 7 days.
+    repos: list[str] = field(default_factory=list)
     inbox: str | None = "content/inbox"
     linkedin_export: str | None = None
     feeds: list[str] = field(default_factory=list)

@@ -68,7 +68,7 @@ def run(cfg: Config, repo_dir: str = ".", now: datetime | None = None, dry_run: 
     for cand in gather(cfg, state, repo_dir):
         if len(drafts) >= len(slots):
             break
-        d = write(cand, cfg, project, client)
+        d = write(cand, cfg, cand.project or project, client)
         if d is None:
             res.skipped.append(f"{cand.kind}: {cand.title[:60]} (no valid draft)")
             continue

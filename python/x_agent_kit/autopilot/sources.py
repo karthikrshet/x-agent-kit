@@ -36,6 +36,7 @@ class Candidate:
     url: str | None = None
     ids: list[str] = field(default_factory=list)  # source ids this candidate consumes
     priority: float = 0.0
+    project: str | None = None  # set for material from another repo (sources.repos)
 
     def short(self, n: int = 2000) -> str:
         title = self.title.strip()
@@ -80,12 +81,9 @@ def git_commits(state: State, repo_dir: str = ".", limit: int = 4) -> list[Candi
 
 
 # ---------------------------------------------------------------- GitHub API
-def _gh(path: str) -> list | dict | None:
-    repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
-    if not repo:
-        return None
-    api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
-    req = urllib.request.Request(f"{api}/repos/{repo}/{path}", headers={**UA, "Accept": "application/vnd.github+json", **({"Authorization": f"Bearer {token}"} if token else {})})
+def _gh_get(url: str) -> list | dict | None:
+    token = os.environ.get("GITHUB_TOKEN")
+    req = urllib.request.Request(url, headers={**UA, "Accept": "application/vnd.github+json", **({"Authorization": f"Bearer {token}"} if token else {})})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.loads(r.read().decode("utf-8"))
@@ -93,31 +91,86 @@ def _gh(path: str) -> list | dict | None:
         return None
 
 
-def github_activity(state: State) -> list[Candidate]:
-    """Published releases, merged PRs from humans, and new good-first-issues since the last run."""
+def _gh(path: str, repo: str | None = None) -> list | dict | None:
+    repo = repo or os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        return None
+    api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    return _gh_get(f"{api}/repos/{repo}/{path}")
+
+
+def expand_repos(patterns: list[str], since: datetime) -> list[str]:
+    """Turn `owner/*` into that owner's recently pushed public repos; keep `owner/name` as is.
+    The repo the workflow runs in is skipped (sources.github already covers it)."""
+    api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    here = (os.environ.get("GITHUB_REPOSITORY") or "").lower()
+    out: list[str] = []
+    for pat in patterns:
+        pat = pat.strip()
+        if pat.endswith("/*"):
+            owner = pat[:-2]
+            for r in _gh_get(f"{api}/users/{owner}/repos?type=owner&sort=pushed&per_page=100") or []:
+                pushed = r.get("pushed_at")
+                if r.get("fork") or r.get("archived") or r.get("private") or not pushed:
+                    continue
+                if datetime.fromisoformat(pushed.replace("Z", "+00:00")) >= since:
+                    out.append(r["full_name"])
+        elif "/" in pat:
+            out.append(pat)
+    seen: set[str] = set()
+    return [r for r in out if r.lower() != here and not (r.lower() in seen or seen.add(r.lower()))]
+
+
+def repo_commits(state: State, repo: str, limit: int = 4) -> list[Candidate]:
+    """Like git_commits, but for another repo via the GitHub API."""
+    since = _since(state).strftime("%Y-%m-%dT%H:%M:%SZ")
+    picked: list[tuple[str, str]] = []
+    for c in _gh(f"commits?since={since}&per_page=50", repo) or []:
+        msg = ((c.get("commit") or {}).get("message") or "")
+        subject, _, body = msg.partition("\n")
+        m = CONVENTIONAL.match(subject)
+        if not m or len(c.get("parents") or []) > 1 or "[no-x]" in msg or "[skip x]" in msg:
+            continue
+        sid = f"{repo}#commit:{(c.get('sha') or '')[:12]}"
+        if not state.has_seen(sid):
+            picked.append((sid, m.group(3).strip()))
+    if not picked:
+        return []
+    picked = picked[:limit]
+    name = repo.split("/")[-1]
+    return [Candidate("commits", "Shipped recently", "\n".join(f"- {s}" for _, s in picked), f"https://github.com/{repo}", [i for i, _ in picked], project=name)]
+
+
+def github_activity(state: State, repo: str | None = None) -> list[Candidate]:
+    """Published releases, merged PRs from humans, and new good-first-issues since the last run.
+    With `repo`, reads that repo instead of the current one; its ids are prefixed with it."""
     since = _since(state)
+    pre = f"{repo}#" if repo else ""
     out: list[Candidate] = []
-    for rel in _gh("releases?per_page=10") or []:
-        sid = f"release:{rel.get('id')}"
+    for rel in _gh("releases?per_page=10", repo) or []:
+        sid = f"{pre}release:{rel.get('id')}"
         when = rel.get("published_at")
         if rel.get("draft") or rel.get("prerelease") or state.has_seen(sid) or not when:
             continue
         if datetime.fromisoformat(when.replace("Z", "+00:00")) < since:
             continue
         out.append(Candidate("release", f"{rel.get('name') or rel.get('tag_name')} released", rel.get("body") or "", rel.get("html_url"), [sid]))
-    for pr in _gh("pulls?state=closed&sort=updated&direction=desc&per_page=30") or []:
-        sid = f"pr:{pr.get('number')}"
+    for pr in _gh("pulls?state=closed&sort=updated&direction=desc&per_page=30", repo) or []:
+        sid = f"{pre}pr:{pr.get('number')}"
         user = (pr.get("user") or {}).get("login", "")
         if not pr.get("merged_at") or state.has_seen(sid) or user.endswith("[bot]"):
             continue
         if datetime.fromisoformat(pr["merged_at"].replace("Z", "+00:00")) < since:
             continue
         out.append(Candidate("pr", pr.get("title", ""), (pr.get("body") or "")[:1500], pr.get("html_url"), [sid]))
-    issues = [i for i in (_gh("issues?state=open&labels=good%20first%20issue&per_page=10") or []) if "pull_request" not in i]
-    fresh = [i for i in issues if not state.has_seen(f"gfi:{i.get('number')}")]
+    issues = [i for i in (_gh("issues?state=open&labels=good%20first%20issue&per_page=10", repo) or []) if "pull_request" not in i]
+    fresh = [i for i in issues if not state.has_seen(f"{pre}gfi:{i.get('number')}")]
     if fresh:
         body = "\n".join(f"- #{i['number']} {i['title']}" for i in fresh[:3])
-        out.append(Candidate("contributors", "Good first issues open for contributors", body, (fresh[0].get("html_url") or "").rsplit("/", 1)[0] + "?q=label%3A%22good+first+issue%22", [f"gfi:{i['number']}" for i in fresh[:3]]))
+        out.append(Candidate("contributors", "Good first issues open for contributors", body, (fresh[0].get("html_url") or "").rsplit("/", 1)[0] + "?q=label%3A%22good+first+issue%22", [f"{pre}gfi:{i['number']}" for i in fresh[:3]]))
+    if repo:
+        for c in out:
+            c.project = repo.split("/")[-1]
     return out
 
 
@@ -233,6 +286,9 @@ def gather(cfg: Config, state: State, repo_dir: str = ".") -> list[Candidate]:
         found += git_commits(state, repo_dir)
     if s.github:
         found += github_activity(state)
+    for r in expand_repos(s.repos, _since(state)):
+        found += repo_commits(state, r)
+        found += github_activity(state, r)
     at_repo = lambda p: str(Path(repo_dir) / p) if p else None  # noqa: E731  (config paths are repo-relative)
     found += inbox(state, at_repo(s.inbox))
     found += linkedin_export(state, at_repo(s.linkedin_export))

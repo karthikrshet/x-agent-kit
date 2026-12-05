@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com), versioning: [SemVer](https://semver.org).
 
+## [Unreleased]
+
+### Added
+- Autopilot `sources.repos`: post about releases, merged PRs, good first issues and conventional commits from more GitHub repos (`owner/name`, or `owner/*` for every public repo pushed this week)
+
+### Changed
+- This repo's own autopilot now posts automatically, up to 8 times a day from all of karthikrshet's public repos
+
 ## [1.0.0] - 2026-11-28
 
 First stable release. The GitHub Action is available as `karthikrshet/x-agent-kit@v1`.
