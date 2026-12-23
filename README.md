@@ -63,7 +63,7 @@ It turns your commits, releases, notes and LinkedIn posts into hooked, validated
 <img src="assets/demo.svg" alt="Animated demo: agents draft a post from your repo, the validator catches a mistake and fixes it, you approve, and posts land in the feed" width="100%"/>
 
 <sub><b>Terminal to timeline:</b> agents draft from your repo → the validator fixes mistakes → you approve → it ships.</sub><br/>
-<sub><a href="docs/x-agent-kit-explainer.mp4">Watch the full 30-second explainer with music (MP4)</a> · <a href="docs/video-script.md">Voiceover script</a></sub>
+<sub><a href="docs/video-script.md">Read the 30-second explainer script</a></sub>
 
 </div>
 
