@@ -62,19 +62,19 @@
     "export-tools": "node scripts/export-tools.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "twitter-api-v2": "^1.31.0",
     "twitter-text": "^3.1.0",
     "yaml": "^2.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.10",
+    "@types/node": "^26.6.12",
     "@types/twitter-text": "^3.1.0",
     "esbuild": "^0.28.2",
     "punycode": "^2.3.1",
-    "tsx": "^4.19.0",
-    "typescript": "^7.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "homepage": "https://github.com/karthikrshet/x-agent-kit#readme",
