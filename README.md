@@ -649,5 +649,5 @@ PRs are welcome, from typo fixes to new skills, agents and integration guides. S
 [MIT](LICENSE) © 2026 [Karthik Rajesh Shet](https://github.com/karthikrshet). Free to use, modify and distribute, commercially or not. Just keep the copyright notice.
 
 <div align="center">
-<sub>Built in Bengaluru for builders everywhere · <a href="https://karthikrajeshshet.vercel.app">karthikrajeshshet.vercel.app</a> · If it helps you, <a href="https://github.com/karthikrshet/x-agent-kit/stargazers">star it on GitHub</a></sub>
+<sub>Built in Bengaluru for builders everywhere · <a href="https://karthikshet.com">karthikshet.com</a> · If it helps you, <a href="https://github.com/karthikrshet/x-agent-kit/stargazers">star it on GitHub</a></sub>
 </div>
