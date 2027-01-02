@@ -2,6 +2,17 @@
 
 Thanks for helping make x-agent-kit better! 🙌 All contributions are welcome: code, docs, skills, integration guides, bug reports.
 
+## Rules for a pull request
+
+These rules are the same for everyone.
+
+1. **Comment on the issue first,** and start when it is assigned to you. So two people do not do the same work.
+2. **Star this repository first.** Pull requests are merged only after the star. The star does not decide if a change is good enough: every one is reviewed by the same rules.
+3. **Please follow the author,** [karthikrshet](https://github.com/karthikrshet), to see new projects and updates. That is a request, not a condition.
+4. **One subject per pull request,** with a test. Run the checks yourself before you send it.
+5. **Reply to the review.** A pull request without a reply for 30 days can be closed. You can open it again.
+6. **AI tools are fine,** but read and test what you send. You answer for it.
+
 ## Setup
 
 ```bash
